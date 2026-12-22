@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenCV.js 画像処理デモ</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin: 20px; }
+        input { margin: 10px; }
+        canvas { margin: 10px; border: 1px solid black; }
+        button { margin: 5px; padding: 5px 10px; }
+        button:disabled { opacity: 0.5; }
+        #loading { color: red; font-weight: bold; }
+        #error-message { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>OpenCV.js 画像処理デモ</h2>
+    <div id="loading">OpenCVを読み込み中です。しばらくお待ちください...</div>
+    <div id="error-message" style="display: none;"></div>
+    
+    <input type="file" id="upload" accept="image/*" disabled>
+    <br>
+    <canvas id="canvas" width="400" height="300"></canvas>
+    <br>
+    <label><input type="checkbox" id="chainProcess" checked /> 連続フィルタ適用</label>
+    <br>
+    <button id="cannyBtn" disabled>エッジ抽出</button>
+    <button id="blurBtn" disabled>ぼかし</button>
+    <button id="thresholdBtn" disabled>二値化</button>
+    <button id="invertBtn" disabled>色反転</button>
+    <button id="boxFilterBtn" disabled>平滑化 (Box)</button>
+    <button id="medianBlurBtn" disabled>メディアンフィルタ</button>
+    <button id="laplacianBtn" disabled>ラプラシアン</button>
+    <button id="sobelXBtn" disabled>ソーベル (X)</button>
+    <button id="sobelYBtn" disabled>ソーベル (Y)</button>
+    <button id="embossBtn" disabled>エンボス</button>
+    <button id="histEqualBtn" disabled>ヒストグラム均等化</button>
+    <button id="adaptiveThresholdBtn" disabled>アダプティブ二値化</button>
+    <button id="dilateBtn" disabled>膨張処理</button>
+    <button id="erodeBtn" disabled>収縮処理</button>
+    <button id="openMorphBtn" disabled>オープニング</button>
+    <button id="closeMorphBtn" disabled>クロージング</button>
+    <button id="scharrBtn" disabled>エッジ検出 (Scharr)</button>
+    <button id="sharpenBtn" disabled>シャープ化</button>
+    <button id="cartoonBtn" disabled>カートゥーン化</button>
+    <button id="rotateBtn" disabled>回転</button>
+    <button id="resizeBtn" disabled>リサイズ</button>
+    <button id="flipBtn" disabled>反転</button>
+    <br>
+    <button id="resetBtn" disabled>リセット</button>
+
+    <script>
+        // 要素の参照を取得
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const uploadEl = document.getElementById('upload');
+        const loadingEl = document.getElementById('loading');
+        const errorEl = document.getElementById('error-message');
+        const cannyBtn = document.getElementById('cannyBtn');
+        const blurBtn = document.getElementById('blurBtn');
+        const thresholdBtn = document.getElementById('thresholdBtn');
+        const invertBtn = document.getElementById('invertBtn');
+        const boxFilterBtn = document.getElementById('boxFilterBtn');
+        const medianBlurBtn = document.getElementById('medianBlurBtn');
+        const laplacianBtn = document.getElementById('laplacianBtn');
+        const sobelXBtn = document.getElementById('sobelXBtn');
+        const sobelYBtn = document.getElementById('sobelYBtn');
+        const embossBtn = document.getElementById('embossBtn');
+        const histEqualBtn = document.getElementById('histEqualBtn');
+        const adaptiveThresholdBtn = document.getElementById('adaptiveThresholdBtn');
+        const dilateBtn = document.getElementById('dilateBtn');
+        const erodeBtn = document.getElementById('erodeBtn');
+        const openMorphBtn = document.getElementById('openMorphBtn');
+        const closeMorphBtn = document.getElementById('closeMorphBtn');
+        const scharrBtn = document.getElementById('scharrBtn');
+        const sharpenBtn = document.getElementById('sharpenBtn');
+        const cartoonBtn = document.getElementById('cartoonBtn');
+        const rotateBtn = document.getElementById('rotateBtn');
+        const resizeBtn = document.getElementById('resizeBtn');
+        const flipBtn = document.getElementById('flipBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const chainProcess = document.getElementById('chainProcess');
+        
+        // 画像処理用の変数
+        let srcMat = null;
+        let dstMat = null;
+        let currentMat = null;  // チェックボックスの状態に応じて、出力を次の入力に渡す
+
+        // OpenCVが読み込まれたときの処理
+        function onOpenCVReady() {
+            console.log("OpenCV.js の読み込み完了");
+            loadingEl.style.display = "none";
+            uploadEl.disabled = false;
+            
+            // ボタンにイベントリスナーを設定
+            cannyBtn.addEventListener('click', () => applyFilter('canny'));
+            blurBtn.addEventListener('click', () => applyFilter('blur'));
+            thresholdBtn.addEventListener('click', () => applyFilter('threshold'));
+            invertBtn.addEventListener('click', () => applyFilter('invert'));
+            boxFilterBtn.addEventListener('click', () => applyFilter('boxFilter'));
+            medianBlurBtn.addEventListener('click', () => applyFilter('medianBlur'));
+            laplacianBtn.addEventListener('click', () => applyFilter('laplacian'));
+            sobelXBtn.addEventListener('click', () => applyFilter('sobelX'));
+            sobelYBtn.addEventListener('click', () => applyFilter('sobelY'));
+            embossBtn.addEventListener('click', () => applyFilter('emboss'));
+            histEqualBtn.addEventListener('click', () => applyFilter('histEqual'));
+            adaptiveThresholdBtn.addEventListener('click', () => applyFilter('adaptiveThreshold'));
+            dilateBtn.addEventListener('click', () => applyFilter('dilate'));
+            erodeBtn.addEventListener('click', () => applyFilter('erode'));
+            openMorphBtn.addEventListener('click', () => applyFilter('openMorph'));
+            closeMorphBtn.addEventListener('click', () => applyFilter('closeMorph'));
+            scharrBtn.addEventListener('click', () => applyFilter('scharr'));
+            sharpenBtn.addEventListener('click', () => applyFilter('sharpen'));
+            cartoonBtn.addEventListener('click', () => applyFilter('cartoon'));
+            rotateBtn.addEventListener('click', () => applyFilter('rotate'));
+            resizeBtn.addEventListener('click', () => applyFilter('resize'));
+            flipBtn.addEventListener('click', () => applyFilter('flip'));
+            resetBtn.addEventListener('click', resetImage);
+        }
+
+        // OpenCV読み込みエラー時の処理
+        function onOpenCVError() {
+            loadingEl.style.display = "none";
+            errorEl.style.display = "block";
+            errorEl.innerHTML = "エラー: OpenCVの読み込みに失敗しました。<br>ページを再読み込みするか、ネットワーク接続を確認してください。";
+            console.error("OpenCVの読み込みに失敗しました");
+        }
+        
+        // 画像アップロード処理
+        uploadEl.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // キャンバスサイズを画像に合わせる
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    
+                    try {
+                        // 既存のMatオブジェクトを解放
+                        if (srcMat && !srcMat.empty()) {
+                            srcMat.delete();
+                        }
+                        if (dstMat && !dstMat.empty()) {
+                            dstMat.delete();
+                        }
+                        
+                        // 画像をOpenCVのMatに変換
+                        srcMat = cv.imread(canvas);
+                        currentMat = srcMat.clone(); // 初期画像を保存
+
+                        // ボタンを有効化
+                        enableButtons();
+                    } catch (e) {
+                        errorEl.style.display = "block";
+                        errorEl.innerHTML = "画像処理中にエラーが発生しました: " + e.message;
+                        console.error("画像処理エラー:", e);
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // フィルタ適用関数
+        function applyFilter(type) {
+            if (!currentMat || currentMat.empty()) {
+                alert("エラー: 画像が読み込まれていません。アップロード後に試してください。");
+                return;
+            }
+
+            try {
+                // 既存のdstMatを解放
+                if (dstMat && !dstMat.empty()) {
+                    dstMat.delete();
+                }
+
+                dstMat = new cv.Mat();
+
+                // 画像がカラーかグレースケールかを判別し、グレースケール変換を1回だけ行う
+                if (currentMat.channels() === 4) { // カラー画像
+                    cv.cvtColor(currentMat, dstMat, cv.COLOR_RGBA2GRAY);
+                } else { // すでにグレースケール画像
+                    dstMat = currentMat.clone();
+                }
+
+                // 選択されたフィルタを適用
+                switch (type) {
+                    case 'canny':
+                        cv.Canny(dstMat, dstMat, 50, 150);
+                        break;
+                    case 'blur':
+                        cv.GaussianBlur(dstMat, dstMat, new cv.Size(15, 15), 0);
+                        break;
+                    case 'threshold':
+                        cv.threshold(dstMat, dstMat, 128, 255, cv.THRESH_BINARY);
+                        break;
+                    case 'invert':
+                        cv.bitwise_not(dstMat, dstMat);
+                        break;
+                    case 'boxFilter':
+                        cv.blur(dstMat, dstMat, new cv.Size(10, 10));
+                        break;
+                    case 'medianBlur':
+                        cv.medianBlur(dstMat, dstMat, 5);
+                        break;
+                    case 'laplacian':
+                        cv.Laplacian(dstMat, dstMat, cv.CV_8U);
+                        break;
+                    case 'sobelX':
+                        cv.Sobel(dstMat, dstMat, cv.CV_8U, 1, 0, 3);
+                        break;
+                    case 'sobelY':
+                        cv.Sobel(dstMat, dstMat, cv.CV_8U, 0, 1, 3);
+                        break;
+                    case 'emboss':
+                        let kernel = cv.matFromArray(3, 3, cv.CV_32F, [-2, -1, 0, -1, 1, 1, 0, 1, 2]);
+                        cv.filter2D(dstMat, dstMat, -1, kernel);
+                        break;
+                    case 'histEqual':
+                        cv.equalizeHist(dstMat, dstMat);
+                        break;
+                    case 'adaptiveThreshold':
+                        cv.adaptiveThreshold(dstMat, dstMat, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, 11, 2);
+                        break;
+                    case 'dilate':
+                        cv.dilate(dstMat, dstMat, new cv.Mat());
+                        break;
+                    case 'erode':
+                        cv.erode(dstMat, dstMat, new cv.Mat());
+                        break;
+                    case 'openMorph':
+                        cv.morphologyEx(dstMat, dstMat, cv.MORPH_OPEN, new cv.Mat());
+                        break;
+                    case 'closeMorph':
+                        cv.morphologyEx(dstMat, dstMat, cv.MORPH_CLOSE, new cv.Mat());
+                        break;
+                    case 'scharr':
+                        cv.Scharr(dstMat, dstMat, cv.CV_8U, 1, 0);
+                        break;
+                    case 'sharpen':
+                        let sharpenKernel = cv.matFromArray(3, 3, cv.CV_32F, [0, -1, 0, -1, 5, -1, 0, -1, 0]);
+                        cv.filter2D(dstMat, dstMat, -1, sharpenKernel);
+                        break;
+                    case 'cartoon':
+                        let edges = new cv.Mat();
+                        cv.Canny(dstMat, edges, 50, 150);
+                        cv.bitwise_not(edges, dstMat);
+                        edges.delete();
+                        break;
+                    case 'rotate':
+                        let center = new cv.Point(dstMat.cols / 2, dstMat.rows / 2);
+                        let rotationMat = cv.getRotationMatrix2D(center, 45, 1);
+                        cv.warpAffine(dstMat, dstMat, rotationMat, dstMat.size());
+                        break;
+                    case 'resize':
+                        let dsize = new cv.Size(dstMat.cols * 0.5, dstMat.rows * 0.5);
+                        cv.resize(dstMat, dstMat, dsize);
+                        break;
+                    case 'flip':
+                        cv.flip(dstMat, dstMat, 1); // 水平方向に反転
+                        break;
+                    default:
+                        break;
+                }
+
+                // チェックボックスがオンなら、次のフィルタの入力に出力画像を渡す
+                if (chainProcess.checked) {
+                    currentMat = dstMat.clone();
+                }
+
+                // 処理結果を表示
+                cv.imshow(canvas, dstMat);
+            } catch (e) {
+                errorEl.style.display = "block";
+                errorEl.innerHTML = "フィルタ適用中にエラーが発生しました: " + e.message;
+                console.error("フィルタ適用エラー:", e);
+            }
+        }
+
+        // ボタンを有効化する関数
+        function enableButtons() {
+            cannyBtn.disabled = false;
+            blurBtn.disabled = false;
+            thresholdBtn.disabled = false;
+            invertBtn.disabled = false;
+            boxFilterBtn.disabled = false;
+            medianBlurBtn.disabled = false;
+            laplacianBtn.disabled = false;
+            sobelXBtn.disabled = false;
+            sobelYBtn.disabled = false;
+            embossBtn.disabled = false;
+            histEqualBtn.disabled = false;
+            adaptiveThresholdBtn.disabled = false;
+            dilateBtn.disabled = false;
+            erodeBtn.disabled = false;
+            openMorphBtn.disabled = false;
+            closeMorphBtn.disabled = false;
+            scharrBtn.disabled = false;
+            sharpenBtn.disabled = false;
+            cartoonBtn.disabled = false;
+            rotateBtn.disabled = false;
+            resizeBtn.disabled = false;
+            flipBtn.disabled = false;
+            resetBtn.disabled = false;
+        }
+
+        // 画像リセット関数
+        function resetImage() {
+            if (!srcMat || srcMat.empty()) {
+                alert("エラー: 画像が読み込まれていません。");
+                return;
+            }
+            try {
+                cv.imshow(canvas, srcMat);
+                currentMat = srcMat.clone();  // リセット後も初期画像を保持
+            } catch (e) {
+                errorEl.style.display = "block";
+                errorEl.innerHTML = "画像リセット中にエラーが発生しました: " + e.message;
+                console.error("リセットエラー:", e);
+            }
+        }
+
+        // ページ離脱時のクリーンアップ
+        window.addEventListener('beforeunload', () => {
+            try {
+                if (srcMat && !srcMat.empty()) {
+                    srcMat.delete();
+                }
+                if (dstMat && !dstMat.empty()) {
+                    dstMat.delete();
+                }
+            } catch (e) {
+                console.error("クリーンアップエラー:", e);
+            }
+        });
+    </script>
+    
+    <!-- OpenCVの読み込み - callback関数を使用 -->
+    <script async src="https://docs.opencv.org/3.4.0/opencv.js" 
+            onload="onOpenCVReady();" 
+            onerror="onOpenCVError();">
+    </script>
+</body>
+</html>
