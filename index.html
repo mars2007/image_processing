@@ -11,7 +11,8 @@ header{max-width:1240px;margin:auto;padding:28px 24px 18px;display:flex;align-it
 .brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#72e0c1,#7aa8ff);display:grid;place-items:center;color:#071322;font-size:23px;font-weight:900;box-shadow:0 8px 28px #72e0c133}
 h1{font-size:clamp(20px,3vw,27px);letter-spacing:.02em;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:2px}
 .status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#e7b65f}.dot.ok{background:var(--accent);box-shadow:0 0 12px #72e0c1}
-main{max-width:1240px;margin:auto;padding:0 24px 44px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:18px}
+main{max-width:1240px;margin:auto;padding:0 24px 44px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:18px;align-items:start}
+.main-col{display:flex;flex-direction:column;gap:18px}
 .panel{background:linear-gradient(160deg,#172238,#111a2b);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px #0003;overflow:hidden}
 .panel-head{padding:16px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head strong{font-size:14px}.hint{font-size:11px;color:var(--muted)}
 .preview-wrap{padding:18px;min-height:410px;display:grid;place-items:center;background:linear-gradient(45deg,#10192a 25%,transparent 25%),linear-gradient(-45deg,#10192a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#10192a 75%),linear-gradient(-45deg,transparent 75%,#10192a 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
@@ -21,7 +22,20 @@ canvas{display:block;max-width:100%;max-height:66vh;width:auto;height:auto;borde
 button,.file-label{border:1px solid #34435f;background:#202d45;color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;font-size:12px;cursor:pointer;transition:.18s}
 button:hover,.file-label:hover{border-color:var(--accent);transform:translateY(-1px)}button:disabled{opacity:.35;cursor:not-allowed;transform:none}
 button.primary,.file-label{background:linear-gradient(135deg,#72e0c1,#6bb9dc);border:0;color:#071522;font-weight:750}
-button.ghost{background:transparent}.spacer{flex:1}
+button.ghost{background:transparent;border-color:var(--line);padding:6px 10px;font-size:11px;color:var(--muted)}.spacer{flex:1}
+.params-panel{padding:16px 19px}
+.params-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.params-head strong{font-size:13px;color:var(--accent)}
+.params-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.param-row{display:flex;flex-direction:column;gap:6px;background:#101a2b;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.param-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c8d5eb}
+.param-label span.sub-note{font-size:10px;color:var(--muted)}
+.param-inputs{display:flex;align-items:center;gap:10px}
+.param-inputs input[type=range]{flex:1;accent-color:var(--accent);cursor:pointer}
+.param-inputs input[type=number],.param-inputs select{background:#19243a;border:1px solid #34435f;color:var(--text);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px}
+.param-inputs input[type=number]{width:70px;text-align:right}
+.param-inputs select{width:100%}
+.params-empty{font-size:12px;color:var(--muted);margin:0}
 .side{display:flex;flex-direction:column;gap:18px}.section{padding:16px 17px}.section h2{font-size:13px;margin:0 0 12px;color:#c8d5eb;letter-spacing:.04em}
 .upload{border:1px dashed #536581;border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px;background:#101a2b;cursor:pointer}
 .upload .ico{font-size:23px}.upload p{margin:0;color:var(--muted);font-size:11px}.upload b{display:block;color:var(--text);font-size:13px}
@@ -40,18 +54,31 @@ footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
  <div class="status"><span class="dot" id="dot"></span><span id="status">画像処理エンジンを起動中…</span></div>
 </header>
 <main>
- <section class="panel">
-  <div class="panel-head"><strong>プレビュー</strong><span class="hint" id="imageInfo">画像を読み込んでください</span></div>
-  <div class="preview-wrap" id="dropzone">
-   <div class="empty" id="empty"><div class="big">▧</div><strong>画像をここにドロップ</strong>または右側の「画像を選択」から読み込んでください。</div>
-   <canvas id="canvas" style="display:none"></canvas>
-  </div>
-  <div class="actions">
-   <button id="undo" disabled>↶ 元に戻す</button><button id="redo" disabled>↷ やり直す</button><button id="reset" disabled>リセット</button>
-   <span class="spacer"></span><button class="primary" id="download" disabled>↓ 画像を保存</button>
-  </div>
-  <div class="error" id="error"></div>
- </section>
+ <div class="main-col">
+  <section class="panel">
+   <div class="panel-head"><strong>プレビュー</strong><span class="hint" id="imageInfo">画像を読み込んでください</span></div>
+   <div class="preview-wrap" id="dropzone">
+    <div class="empty" id="empty"><div class="big">▧</div><strong>画像をここにドロップ</strong>または右側の「画像を選択」から読み込んでください。</div>
+    <canvas id="canvas" style="display:none"></canvas>
+   </div>
+   <div class="actions">
+    <button id="undo" disabled>↶ 元に戻す</button><button id="redo" disabled>↷ やり直す</button><button id="reset" disabled>リセット</button>
+    <span class="spacer"></span><button class="primary" id="download" disabled>↓ 画像を保存</button>
+   </div>
+   <div class="error" id="error"></div>
+  </section>
+
+  <section class="panel params-panel" id="paramsPanel">
+   <div class="params-head">
+    <strong id="paramsTitle">パラメータ調整</strong>
+    <button class="ghost" id="resetParams" style="display:none">初期値に戻す</button>
+   </div>
+   <div id="paramsBody">
+    <p class="params-empty">右側のフィルタを選択すると、調整可能なパラメータ（閾値・カーネルサイズなど）がここに表示されます。</p>
+   </div>
+  </section>
+ </div>
+
  <aside class="side">
   <section class="panel section">
    <h2>画像を読み込む</h2>
@@ -94,8 +121,8 @@ footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
    <h2>変形</h2>
    <div class="filter-grid">
     <button class="filter" data-filter="rotate"><span class="symbol">⟳</span>右に90°回転</button>
-    <button class="filter" data-filter="flip"><span class="symbol">⇋</span>左右反転</button>
-    <button class="filter" data-filter="resize"><span class="symbol">↘</span>50%に縮小</button>
+    <button class="filter" data-filter="flip"><span class="symbol">⇋</span>反転</button>
+    <button class="filter" data-filter="resize"><span class="symbol">↘</span>リサイズ</button>
    </div>
   </section>
  </aside>
@@ -103,9 +130,120 @@ footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
 <footer>PIXEL LAB — OpenCV.js によるブラウザー内画像処理。画像はサーバーへ送信されません。</footer>
 <script>
 const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
-let cvReady=false, hasImage=false, original=null, current=null, undoStack=[], redoStack=[], busy=false;
+let cvReady=false, hasImage=false, original=null, current=null, baseMat=null, activeFilter=null;
+let undoStack=[], redoStack=[], busy=false;
 const buttons=[...document.querySelectorAll('[data-filter]')];
 const IMAGE_EXT=/\.(jpe?g|png|bmp|webp|gif|avif|ico|svg|tiff?)$/i;
+
+const FILTER_META={
+ gray:{name:'グレースケール',params:[]},
+ canny:{name:'エッジ抽出 (Canny)',params:[
+  {key:'t1',label:'低閾値 (Threshold1)',type:'range',min:0,max:255,step:1,default:50},
+  {key:'t2',label:'高閾値 (Threshold2)',type:'range',min:0,max:255,step:1,default:150}
+ ]},
+ blur:{name:'ぼかし (GaussianBlur)',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:51,step:2,default:15,odd:true,note:'奇数'},
+  {key:'sigma',label:'シグマ (σ)',type:'range',min:0,max:20,step:0.5,default:0,note:'0=自動'}
+ ]},
+ threshold:{name:'二値化',params:[
+  {key:'thresh',label:'閾値',type:'range',min:0,max:255,step:1,default:128},
+  {key:'maxval',label:'最大値',type:'range',min:0,max:255,step:1,default:255},
+  {key:'mode',label:'種類',type:'select',default:'binary',options:[
+   {value:'binary',label:'通常 (THRESH_BINARY)'},
+   {value:'binary_inv',label:'反転 (THRESH_BINARY_INV)'},
+   {value:'otsu',label:'大津の二値化 (自動閾値)'}
+  ]}
+ ]},
+ invert:{name:'色反転',params:[]},
+ box:{name:'平滑化 (Box)',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:51,step:2,default:9,odd:true,note:'奇数'}
+ ]},
+ median:{name:'メディアン',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:31,step:2,default:5,odd:true,note:'奇数'}
+ ]},
+ sharpen:{name:'シャープ化',params:[
+  {key:'amount',label:'強さ',type:'range',min:0.2,max:5,step:0.1,default:1.0}
+ ]},
+ laplacian:{name:'ラプラシアン',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:31,step:2,default:1,odd:true,note:'奇数'},
+  {key:'scale',label:'スケール',type:'range',min:0.5,max:10,step:0.5,default:1}
+ ]},
+ sobelx:{name:'ソーベル X',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:31,step:2,default:3,odd:true,note:'奇数'},
+  {key:'scale',label:'スケール',type:'range',min:0.5,max:10,step:0.5,default:1}
+ ]},
+ sobely:{name:'ソーベル Y',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:31,step:2,default:3,odd:true,note:'奇数'},
+  {key:'scale',label:'スケール',type:'range',min:0.5,max:10,step:0.5,default:1}
+ ]},
+ scharr:{name:'Scharr',params:[
+  {key:'axis',label:'方向',type:'select',default:'x',options:[
+   {value:'x',label:'X 方向 (縦エッジ)'},
+   {value:'y',label:'Y 方向 (横エッジ)'}
+  ]},
+  {key:'scale',label:'スケール',type:'range',min:0.5,max:10,step:0.5,default:1}
+ ]},
+ emboss:{name:'エンボス',params:[
+  {key:'strength',label:'強さ',type:'range',min:0.5,max:5,step:0.1,default:1.0},
+  {key:'delta',label:'明るさオフセット',type:'range',min:0,max:255,step:1,default:0}
+ ]},
+ equalize:{name:'濃度補正',params:[]},
+ adaptive:{name:'適応的二値化',params:[
+  {key:'blockSize',label:'ブロックサイズ',type:'range',min:3,max:51,step:2,default:11,odd:true,note:'3以上の奇数'},
+  {key:'C',label:'定数 C',type:'range',min:-20,max:30,step:1,default:2},
+  {key:'method',label:'手法',type:'select',default:'gaussian',options:[
+   {value:'gaussian',label:'Gaussian (ガウシアン)'},
+   {value:'mean',label:'Mean (平均)'}
+  ]}
+ ]},
+ cartoon:{name:'カートゥーン',params:[
+  {key:'medianK',label:'ノイズ除去サイズ',type:'range',min:1,max:15,step:2,default:7,odd:true,note:'奇数'},
+  {key:'t1',label:'低閾値 (Threshold1)',type:'range',min:0,max:255,step:1,default:50},
+  {key:'t2',label:'高閾値 (Threshold2)',type:'range',min:0,max:255,step:1,default:150}
+ ]},
+ dilate:{name:'膨張',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:31,step:2,default:3,odd:true,note:'奇数'},
+  {key:'iterations',label:'回数',type:'range',min:1,max:10,step:1,default:1}
+ ]},
+ erode:{name:'収縮',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:31,step:2,default:3,odd:true,note:'奇数'},
+  {key:'iterations',label:'回数',type:'range',min:1,max:10,step:1,default:1}
+ ]},
+ opening:{name:'オープニング',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:31,step:2,default:3,odd:true,note:'奇数'},
+  {key:'iterations',label:'回数',type:'range',min:1,max:10,step:1,default:1}
+ ]},
+ closing:{name:'クロージング',params:[
+  {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:31,step:2,default:3,odd:true,note:'奇数'},
+  {key:'iterations',label:'回数',type:'range',min:1,max:10,step:1,default:1}
+ ]},
+ rotate:{name:'右に90°回転',params:[]},
+ flip:{name:'反転',params:[
+  {key:'code',label:'方向',type:'select',default:'1',options:[
+   {value:'1',label:'左右反転'},
+   {value:'0',label:'上下反転'},
+   {value:'-1',label:'上下左右反転'}
+  ]}
+ ]},
+ resize:{name:'リサイズ',params:[
+  {key:'percent',label:'倍率 (%)',type:'range',min:10,max:200,step:5,default:50}
+ ]}
+};
+
+const filterValues={};
+function getParams(type){
+ const meta=FILTER_META[type];
+ if(!filterValues[type]){
+  filterValues[type]={};
+  for(const p of meta.params)filterValues[type][p.key]=p.default;
+ }
+ return filterValues[type];
+}
+function resetFilterParams(type){
+ const meta=FILTER_META[type];
+ filterValues[type]={};
+ for(const p of meta.params)filterValues[type][p.key]=p.default;
+}
 
 function status(msg,ok=false){$('status').textContent=msg;$('dot').classList.toggle('ok',ok)}
 function showError(msg){const e=$('error');e.textContent=msg;e.style.display='block'}
@@ -128,14 +266,21 @@ function refreshHistory(){
  $('reset').disabled=!original;
  $('download').disabled=!hasImage;
 }
+function clearActiveFilter(){
+ activeFilter=null;
+ deleteMat(baseMat);baseMat=null;
+ buttons.forEach(b=>b.classList.remove('active'));
+ renderParamPanel(null);
+}
 function initMatsFromCanvas(){
  const mat=matFromCanvas();
- deleteMat(original);deleteMat(current);
+ deleteMat(original);deleteMat(current);deleteMat(baseMat);baseMat=null;activeFilter=null;
  undoStack.forEach(deleteMat);redoStack.forEach(deleteMat);
  undoStack=[];redoStack=[];
  original=mat.clone();current=mat;
  render(current);refreshHistory();
  buttons.forEach(b=>b.classList.remove('active'));
+ renderParamPanel(null);
  status('画像を処理できます',true);
 }
 function setCurrent(mat,record=true){
@@ -147,54 +292,256 @@ function setCurrent(mat,record=true){
  deleteMat(current);current=mat;render(current);refreshHistory();
 }
 function gray(src){let g=new cv.Mat();if(src.channels()===1)src.copyTo(g);else cv.cvtColor(src,g,cv.COLOR_RGBA2GRAY);return g}
-function process(type,src){
- let out=new cv.Mat(),g=null,kernel=null,edges=null,rot=null;
+function ensureOdd(val,min=1,max=51){
+ let n=Math.round(Number(val));
+ if(Number.isNaN(n))n=min;
+ n=Math.max(min,Math.min(max,n));
+ if(n%2===0)n=(n+1<=max)?n+1:Math.max(min,n-1);
+ return n;
+}
+
+function process(type,src,params={}){
+ let out=new cv.Mat(),g=null,kernel=null,edges=null,anchor=new cv.Point(-1,-1);
  try{
-  const grayTypes=['canny','threshold','laplacian','sobelx','sobely','equalize','adaptive','dilate','erode','opening','closing','cartoon'];
+  const grayTypes=['canny','threshold','laplacian','sobelx','sobely','scharr','equalize','adaptive','dilate','erode','opening','closing','cartoon'];
   if(grayTypes.includes(type)){g=gray(src);g.copyTo(out)}else src.copyTo(out);
   switch(type){
-   case 'gray': if(g)g.copyTo(out);else{g=gray(src);g.copyTo(out)} break;
-   case 'canny':cv.Canny(g,out,50,150);break;
-   case 'blur':cv.GaussianBlur(out,out,new cv.Size(15,15),0);break;
-   case 'threshold':cv.threshold(g,out,128,255,cv.THRESH_BINARY);break;
-   case 'invert':cv.bitwise_not(out,out);break;
-   case 'box':cv.blur(out,out,new cv.Size(9,9));break;
-   case 'median':cv.medianBlur(out,out,5);break;
-   case 'laplacian':cv.Laplacian(g,out,cv.CV_8U);break;
-   case 'sobelx':cv.Sobel(g,out,cv.CV_8U,1,0,3);break;
-   case 'sobely':cv.Sobel(g,out,cv.CV_8U,0,1,3);break;
-   case 'scharr':g=gray(src);cv.Scharr(g,out,cv.CV_8U,1,0);break;
-   case 'emboss':kernel=cv.matFromArray(3,3,cv.CV_32F,[-2,-1,0,-1,1,1,0,1,2]);cv.filter2D(out,out,-1,kernel);break;
-   case 'sharpen':kernel=cv.matFromArray(3,3,cv.CV_32F,[0,-1,0,-1,5,-1,0,-1,0]);cv.filter2D(out,out,-1,kernel);break;
-   case 'equalize':cv.equalizeHist(g,out);break;
-   case 'adaptive':cv.adaptiveThreshold(g,out,255,cv.ADAPTIVE_THRESH_GAUSSIAN_C,cv.THRESH_BINARY,11,2);break;
-   case 'dilate':case 'erode':case 'opening':case 'closing':
-    kernel=cv.Mat.ones(3,3,cv.CV_8U);
-    if(type==='dilate')cv.dilate(g,out,kernel);else if(type==='erode')cv.erode(g,out,kernel);
-    else cv.morphologyEx(g,out,type==='opening'?cv.MORPH_OPEN:cv.MORPH_CLOSE,kernel);break;
-   case 'cartoon':
-    edges=new cv.Mat();cv.medianBlur(g,g,7);cv.Canny(g,edges,50,150);cv.bitwise_not(edges,edges);cv.cvtColor(edges,out,cv.COLOR_GRAY2RGBA);break;
-   case 'rotate':cv.rotate(out,out,cv.ROTATE_90_CLOCKWISE);break;
-   case 'flip':cv.flip(out,out,1);break;
-   case 'resize':cv.resize(out,out,new cv.Size(Math.max(1,Math.round(out.cols*.5)),Math.max(1,Math.round(out.rows*.5))),0,0,cv.INTER_AREA);break;
+   case 'gray':
+    if(g)g.copyTo(out);else{g=gray(src);g.copyTo(out)}
+    break;
+   case 'canny':
+    cv.Canny(g,out,Number(params.t1),Number(params.t2));
+    break;
+   case 'blur':{
+    const k=ensureOdd(params.ksize,1,51);
+    cv.GaussianBlur(out,out,new cv.Size(k,k),Number(params.sigma));
+    break;
+   }
+   case 'threshold':{
+    let flag=cv.THRESH_BINARY;
+    if(params.mode==='binary_inv')flag=cv.THRESH_BINARY_INV;
+    else if(params.mode==='otsu')flag=cv.THRESH_BINARY|cv.THRESH_OTSU;
+    cv.threshold(g,out,Number(params.thresh),Number(params.maxval),flag);
+    break;
+   }
+   case 'invert':
+    cv.bitwise_not(out,out);
+    break;
+   case 'box':{
+    const k=ensureOdd(params.ksize,1,51);
+    cv.blur(out,out,new cv.Size(k,k));
+    break;
+   }
+   case 'median':{
+    const k=ensureOdd(params.ksize,1,31);
+    cv.medianBlur(out,out,k);
+    break;
+   }
+   case 'sharpen':{
+    const a=Number(params.amount);
+    kernel=cv.matFromArray(3,3,cv.CV_32F,[0,-a,0,-a,1+4*a,-a,0,-a,0]);
+    cv.filter2D(out,out,-1,kernel);
+    break;
+   }
+   case 'laplacian':{
+    const k=ensureOdd(params.ksize,1,31);
+    cv.Laplacian(g,out,cv.CV_8U,k,Number(params.scale),0);
+    break;
+   }
+   case 'sobelx':{
+    const k=ensureOdd(params.ksize,1,31);
+    cv.Sobel(g,out,cv.CV_8U,1,0,k,Number(params.scale),0);
+    break;
+   }
+   case 'sobely':{
+    const k=ensureOdd(params.ksize,1,31);
+    cv.Sobel(g,out,cv.CV_8U,0,1,k,Number(params.scale),0);
+    break;
+   }
+   case 'scharr':{
+    const dx=params.axis==='y'?0:1, dy=params.axis==='y'?1:0;
+    cv.Scharr(g,out,cv.CV_8U,dx,dy,Number(params.scale),0);
+    break;
+   }
+   case 'emboss':{
+    const s=Number(params.strength);
+    kernel=cv.matFromArray(3,3,cv.CV_32F,[-2*s,-s,0,-s,1,s,0,s,2*s]);
+    cv.filter2D(out,out,-1,kernel,anchor,Number(params.delta));
+    break;
+   }
+   case 'equalize':
+    cv.equalizeHist(g,out);
+    break;
+   case 'adaptive':{
+    const b=ensureOdd(params.blockSize,3,51);
+    const m=params.method==='mean'?cv.ADAPTIVE_THRESH_MEAN_C:cv.ADAPTIVE_THRESH_GAUSSIAN_C;
+    cv.adaptiveThreshold(g,out,255,m,cv.THRESH_BINARY,b,Number(params.C));
+    break;
+   }
+   case 'dilate':
+   case 'erode':
+   case 'opening':
+   case 'closing':{
+    const k=ensureOdd(params.ksize,1,31);
+    const it=Math.max(1,Math.min(10,Math.round(Number(params.iterations))));
+    kernel=cv.Mat.ones(k,k,cv.CV_8U);
+    if(type==='dilate')cv.dilate(g,out,kernel,anchor,it);
+    else if(type==='erode')cv.erode(g,out,kernel,anchor,it);
+    else cv.morphologyEx(g,out,type==='opening'?cv.MORPH_OPEN:cv.MORPH_CLOSE,kernel,anchor,it);
+    break;
+   }
+   case 'cartoon':{
+    const k=ensureOdd(params.medianK,1,15);
+    edges=new cv.Mat();
+    cv.medianBlur(g,g,k);
+    cv.Canny(g,edges,Number(params.t1),Number(params.t2));
+    cv.bitwise_not(edges,edges);
+    cv.cvtColor(edges,out,cv.COLOR_GRAY2RGBA);
+    break;
+   }
+   case 'rotate':
+    cv.rotate(out,out,cv.ROTATE_90_CLOCKWISE);
+    break;
+   case 'flip':
+    cv.flip(out,out,Number(params.code));
+    break;
+   case 'resize':{
+    const rate=Math.max(0.1,Math.min(2.0,Number(params.percent)/100));
+    const nw=Math.max(1,Math.round(out.cols*rate));
+    const nh=Math.max(1,Math.round(out.rows*rate));
+    const interp=rate<1?cv.INTER_AREA:cv.INTER_LINEAR;
+    cv.resize(out,out,new cv.Size(nw,nh),0,0,interp);
+    break;
+   }
   }
   return out;
  }catch(err){deleteMat(out);throw err}
- finally{deleteMat(g);deleteMat(kernel);deleteMat(edges);deleteMat(rot)}
+ finally{deleteMat(g);deleteMat(kernel);deleteMat(edges)}
 }
+
+function renderParamPanel(type){
+ const title=$('paramsTitle'), body=$('paramsBody'), resetBtn=$('resetParams');
+ body.innerHTML='';
+ if(!type){
+  title.textContent='パラメータ調整';
+  resetBtn.style.display='none';
+  body.innerHTML='<p class="params-empty">右側のフィルタを選択すると、調整可能なパラメータ（閾値・カーネルサイズなど）がここに表示されます。</p>';
+  return;
+ }
+ const meta=FILTER_META[type];
+ title.textContent=`パラメータ調整：${meta.name}`;
+ if(!meta.params.length){
+  resetBtn.style.display='none';
+  body.innerHTML='<p class="params-empty">この処理に調整可能なパラメータはありません。</p>';
+  return;
+ }
+ resetBtn.style.display='inline-block';
+ const values=getParams(type);
+ const grid=document.createElement('div');
+ grid.className='params-body';
+
+ meta.params.forEach(p=>{
+  const row=document.createElement('div');
+  row.className='param-row';
+  const lbl=document.createElement('label');
+  lbl.className='param-label';
+  lbl.innerHTML=`<span>${p.label}</span>${p.note?`<span class="sub-note">${p.note}</span>`:''}`;
+  const inputs=document.createElement('div');
+  inputs.className='param-inputs';
+
+  if(p.type==='select'){
+   const sel=document.createElement('select');
+   p.options.forEach(opt=>{
+    const o=document.createElement('option');
+    o.value=opt.value;o.textContent=opt.label;
+    if(String(values[p.key])===String(opt.value))o.selected=true;
+    sel.appendChild(o);
+   });
+   sel.addEventListener('change',()=>{
+    values[p.key]=sel.value;
+    reapplyActive();
+   });
+   inputs.appendChild(sel);
+  }else{
+   const range=document.createElement('input');
+   range.type='range';
+   range.min=p.min;range.max=p.max;range.step=p.step;range.value=values[p.key];
+
+   const num=document.createElement('input');
+   num.type='number';
+   num.min=p.min;num.max=p.max;num.step=p.step;num.value=values[p.key];
+
+   const onChange=(raw,normalize=false)=>{
+    let v=Number(raw);
+    if(Number.isNaN(v))return;
+    if(normalize){
+     v=p.odd?ensureOdd(v,p.min,p.max):Math.max(p.min,Math.min(p.max,v));
+     range.value=v;num.value=v;
+    }else if(p.odd){
+     v=ensureOdd(v,p.min,p.max);
+    }
+    values[p.key]=v;
+    reapplyActive();
+   };
+
+   range.addEventListener('input',()=>{
+    num.value=range.value;
+    onChange(range.value,false);
+   });
+   num.addEventListener('input',()=>{
+    const v=Number(num.value);
+    if(!Number.isNaN(v)&&v>=p.min&&v<=p.max){
+     range.value=v;
+     onChange(v,false);
+    }
+   });
+   num.addEventListener('change',()=>onChange(num.value,true));
+
+   inputs.appendChild(range);
+   inputs.appendChild(num);
+  }
+
+  row.appendChild(lbl);
+  row.appendChild(inputs);
+  grid.appendChild(row);
+ });
+
+ body.appendChild(grid);
+}
+
+function reapplyActive(){
+ if(!cvReady||!activeFilter||!baseMat||busy)return;
+ busy=true;clearError();
+ try{
+  const result=process(activeFilter,baseMat,getParams(activeFilter));
+  setCurrent(result,false);
+ }catch(e){showError('処理に失敗しました: '+e.message);console.error(e)}
+ finally{busy=false}
+}
+
 function apply(type){
  if(!cvReady){showError('OpenCV.js の起動完了をお待ちください。');return}
  if(!original||busy)return;
  busy=true;clearError();
  try{
-  const base=$('chain').checked?current:original;
-  const result=process(type,base);
+  const src=$('chain').checked?current:original;
+  deleteMat(baseMat);
+  baseMat=src.clone();
+  activeFilter=type;
+  const result=process(type,baseMat,getParams(type));
   setCurrent(result,true);
   buttons.forEach(b=>b.classList.toggle('active',b.dataset.filter===type));
+  renderParamPanel(type);
  }catch(e){showError('処理に失敗しました: '+e.message);console.error(e)}
  finally{busy=false}
 }
 buttons.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.filter)));
+$('resetParams').addEventListener('click',()=>{
+ if(!activeFilter)return;
+ resetFilterParams(activeFilter);
+ renderParamPanel(activeFilter);
+ reapplyActive();
+});
 
 function loadFile(file){
  if(!isSupportedImage(file)){
@@ -240,9 +587,9 @@ const dz=$('dropzone');
 ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.outline='2px solid #72e0c1'}));
 ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.outline='none'}));
 dz.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
-$('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(current.clone());deleteMat(current);current=undoStack.pop();render(current);refreshHistory()};
-$('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(current.clone());deleteMat(current);current=redoStack.pop();render(current);refreshHistory()};
-$('reset').onclick=()=>{if(!original)return;setCurrent(original.clone(),true);buttons.forEach(b=>b.classList.remove('active'))};
+$('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(current.clone());deleteMat(current);current=undoStack.pop();clearActiveFilter();render(current);refreshHistory()};
+$('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(current.clone());deleteMat(current);current=redoStack.pop();clearActiveFilter();render(current);refreshHistory()};
+$('reset').onclick=()=>{if(!original)return;clearActiveFilter();setCurrent(original.clone(),true)};
 $('download').onclick=()=>{if(!hasImage)return;const a=document.createElement('a');a.download='pixel-lab-result.png';a.href=canvas.toDataURL('image/png');a.click()};
 function ready(){
  if(cvReady)return;
@@ -261,6 +608,6 @@ var Module={onRuntimeInitialized:ready,onAbort:reason=>{status('OpenCV.js の起
 const waitCV=()=>{if(window.cv&&cv.Mat){if(cv.getBuildInformation){ready();}else{cv.onRuntimeInitialized=ready}}else setTimeout(waitCV,150)};
 waitCV();
 refreshHistory();
-window.addEventListener('beforeunload',()=>{deleteMat(original);deleteMat(current);undoStack.forEach(deleteMat);redoStack.forEach(deleteMat)});
+window.addEventListener('beforeunload',()=>{deleteMat(original);deleteMat(current);deleteMat(baseMat);undoStack.forEach(deleteMat);redoStack.forEach(deleteMat)});
 </script>
 </body></html>
