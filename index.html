@@ -326,18 +326,11 @@ function process(type,src,params={}){
    }
    case 'invert':{
     if(out.channels()===4){
-     const rgba=new cv.MatVector();
-     cv.split(out,rgba);
-     try{
-      for(let i=0;i<3;i++){
-       const ch=rgba.get(i);
-       cv.bitwise_not(ch,ch);
-       rgba.set(i,ch);
-       ch.delete();
-      }
-      cv.merge(rgba,out);
-     }finally{
-      rgba.delete();
+     const d=out.data;
+     for(let i=0;i<d.length;i+=4){
+      d[i]=255-d[i];
+      d[i+1]=255-d[i+1];
+      d[i+2]=255-d[i+2];
      }
     }else{
      cv.bitwise_not(out,out);
