@@ -11,7 +11,7 @@ header{max-width:1240px;margin:auto;padding:28px 24px 18px;display:flex;align-it
 .brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#72e0c1,#7aa8ff);display:grid;place-items:center;color:#071322;font-size:23px;font-weight:900;box-shadow:0 8px 28px #72e0c133}
 h1{font-size:clamp(20px,3vw,27px);letter-spacing:.02em;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:2px}
 .status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#e7b65f}.dot.ok{background:var(--accent);box-shadow:0 0 12px #72e0c1}
-main{max-width:1240px;margin:auto;padding:0 24px 44px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:18px;align-items:start}
+main{max-width:1240px;margin:auto;padding:0 24px 44px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:18px;align-items:start}
 .main-col{display:flex;flex-direction:column;gap:18px}
 .panel{background:linear-gradient(160deg,#172238,#111a2b);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px #0003;overflow:hidden}
 .panel-head{padding:16px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head strong{font-size:14px}.hint{font-size:11px;color:var(--muted)}
@@ -36,11 +36,11 @@ button.ghost{background:transparent;border-color:var(--line);padding:6px 10px;fo
 .param-inputs input[type=number]{width:70px;text-align:right}
 .param-inputs select{width:100%}
 .params-empty{font-size:12px;color:var(--muted);margin:0}
-.side{display:flex;flex-direction:column;gap:18px}.section{padding:16px 17px}.section h2{font-size:13px;margin:0 0 12px;color:#c8d5eb;letter-spacing:.04em}
+.side{display:flex;flex-direction:column;gap:16px}.section{padding:15px 16px}.section h2{font-size:13px;margin:0 0 11px;color:#c8d5eb;letter-spacing:.04em}
 .upload{border:1px dashed #536581;border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px;background:#101a2b;cursor:pointer}
 .upload .ico{font-size:23px}.upload p{margin:0;color:var(--muted);font-size:11px}.upload b{display:block;color:var(--text);font-size:13px}
-#upload{display:none}.filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.filter{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 9px;background:#1a2740;border-color:#2b3a56;min-height:43px}.filter .symbol{width:23px;text-align:center;color:var(--accent);font-size:15px}.filter.active{border-color:var(--accent);background:#203b46}
+#upload{display:none}.filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.filter{display:flex;align-items:center;gap:7px;text-align:left;padding:9px 8px;background:#1a2740;border-color:#2b3a56;min-height:40px;font-size:11.5px}.filter .symbol{width:20px;text-align:center;color:var(--accent);font-size:14px;flex-shrink:0}.filter.active{border-color:var(--accent);background:#203b46}
 .toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:13px}.toggle input{accent-color:var(--accent);width:16px;height:16px}
 .note{font-size:11px;color:var(--muted);margin:10px 0 0}.error{display:none;margin:0 18px 14px;padding:10px 12px;background:#482333;color:#ffdce2;border:1px solid #854456;border-radius:10px;font-size:12px;word-break:break-word}
 footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
@@ -87,19 +87,37 @@ footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
    <label class="toggle"><input type="checkbox" id="chain" checked> フィルタを連続して適用する</label>
    <p class="note">OFFの場合、各フィルタは元画像から処理します。</p>
   </section>
+
   <section class="panel section">
-   <h2>基本フィルタ</h2>
+   <h2>階調・カラー補正</h2>
    <div class="filter-grid">
-    <button class="filter" data-filter="gray"><span class="symbol">◐</span>グレースケール</button>
-    <button class="filter" data-filter="canny"><span class="symbol">⌁</span>エッジ抽出</button>
-    <button class="filter" data-filter="blur"><span class="symbol">◌</span>ぼかし</button>
-    <button class="filter" data-filter="threshold"><span class="symbol">◧</span>二値化</button>
-    <button class="filter" data-filter="invert"><span class="symbol">◑</span>色反転</button>
-    <button class="filter" data-filter="box"><span class="symbol">▦</span>平滑化 (Box)</button>
-    <button class="filter" data-filter="median"><span class="symbol">▤</span>メディアン</button>
-    <button class="filter" data-filter="sharpen"><span class="symbol">✧</span>シャープ化</button>
+    <button class="filter" data-filter="brightness_contrast"><span class="symbol">☼</span>輝度・コントラスト</button>
+    <button class="filter" data-filter="gamma"><span class="symbol">γ</span>ガンマ補正</button>
+    <button class="filter" data-filter="levels"><span class="symbol">◫</span>レベル補正</button>
+    <button class="filter" data-filter="wwwl"><span class="symbol">⊟</span>WW / WL</button>
+    <button class="filter" data-filter="hsv"><span class="symbol">◉</span>色相・彩度</button>
+    <button class="filter" data-filter="temperature"><span class="symbol">♨</span>色温度 / WB</button>
+    <button class="filter" data-filter="rgb_balance"><span class="symbol">RGB</span>RGBバランス</button>
+    <button class="filter" data-filter="equalize"><span class="symbol">▥</span>濃度補正</button>
    </div>
   </section>
+
+  <section class="panel section">
+   <h2>基本フィルタ・ノイズ</h2>
+   <div class="filter-grid">
+    <button class="filter" data-filter="gray"><span class="symbol">◐</span>グレースケール</button>
+    <button class="filter" data-filter="invert"><span class="symbol">◑</span>色反転</button>
+    <button class="filter" data-filter="threshold"><span class="symbol">◧</span>二値化</button>
+    <button class="filter" data-filter="adaptive"><span class="symbol">▨</span>適応的二値化</button>
+    <button class="filter" data-filter="blur"><span class="symbol">◌</span>ぼかし</button>
+    <button class="filter" data-filter="box"><span class="symbol">▦</span>平滑化 (Box)</button>
+    <button class="filter" data-filter="median"><span class="symbol">▤</span>メディアン</button>
+    <button class="filter" data-filter="denoise"><span class="symbol">✦</span>ノイズ除去</button>
+    <button class="filter" data-filter="sharpen"><span class="symbol">✧</span>シャープ化</button>
+    <button class="filter" data-filter="canny"><span class="symbol">⌁</span>エッジ抽出</button>
+   </div>
+  </section>
+
   <section class="panel section">
    <h2>輪郭・形態・効果</h2>
    <div class="filter-grid">
@@ -108,8 +126,6 @@ footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
     <button class="filter" data-filter="sobely"><span class="symbol">↕</span>ソーベル Y</button>
     <button class="filter" data-filter="scharr"><span class="symbol">⌁</span>Scharr</button>
     <button class="filter" data-filter="emboss"><span class="symbol">▧</span>エンボス</button>
-    <button class="filter" data-filter="equalize"><span class="symbol">▥</span>濃度補正</button>
-    <button class="filter" data-filter="adaptive"><span class="symbol">▨</span>適応的二値化</button>
     <button class="filter" data-filter="cartoon"><span class="symbol">▣</span>カートゥーン</button>
     <button class="filter" data-filter="dilate"><span class="symbol">＋</span>膨張</button>
     <button class="filter" data-filter="erode"><span class="symbol">－</span>収縮</button>
@@ -117,12 +133,15 @@ footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
     <button class="filter" data-filter="closing"><span class="symbol">◆</span>クロージング</button>
    </div>
   </section>
+
   <section class="panel section">
-   <h2>変形</h2>
+   <h2>幾何学変換</h2>
    <div class="filter-grid">
     <button class="filter" data-filter="rotate"><span class="symbol">⟳</span>右に90°回転</button>
+    <button class="filter" data-filter="rotate_free"><span class="symbol">∠</span>任意角度回転</button>
     <button class="filter" data-filter="flip"><span class="symbol">⇋</span>反転</button>
     <button class="filter" data-filter="resize"><span class="symbol">↘</span>リサイズ</button>
+    <button class="filter" data-filter="crop"><span class="symbol">⌌</span>トリミング</button>
    </div>
   </section>
  </aside>
@@ -136,6 +155,35 @@ const buttons=[...document.querySelectorAll('[data-filter]')];
 const IMAGE_EXT=/\.(jpe?g|png|bmp|webp|gif|avif|ico|svg|tiff?)$/i;
 
 const FILTER_META={
+ brightness_contrast:{name:'輝度・コントラスト',params:[
+  {key:'brightness',label:'輝度・明度 (Brightness)',type:'range',min:-100,max:100,step:1,default:0},
+  {key:'contrast',label:'コントラスト (Contrast)',type:'range',min:0.2,max:3,step:0.05,default:1.0}
+ ]},
+ gamma:{name:'ガンマ補正',params:[
+  {key:'gamma',label:'ガンマ値 (γ)',type:'range',min:0.2,max:3.0,step:0.05,default:1.0,note:'1.0=原画像'}
+ ]},
+ levels:{name:'レベル補正',params:[
+  {key:'black',label:'黒点 (Black)',type:'range',min:0,max:254,step:1,default:0},
+  {key:'white',label:'白点 (White)',type:'range',min:1,max:255,step:1,default:255},
+  {key:'gamma',label:'中間調 (γ)',type:'range',min:0.2,max:3.0,step:0.05,default:1.0}
+ ]},
+ wwwl:{name:'ウィンドウ幅 / レベル (WW / WL)',params:[
+  {key:'ww',label:'ウィンドウ幅 (WW)',type:'range',min:1,max:255,step:1,default:255},
+  {key:'wl',label:'ウィンドウレベル (WL)',type:'range',min:0,max:255,step:1,default:128}
+ ]},
+ hsv:{name:'色相・彩度 (H / S)',params:[
+  {key:'hue',label:'色相シフト (Hue)',type:'range',min:-90,max:90,step:1,default:0,note:'度'},
+  {key:'sat',label:'彩度 (Saturation)',type:'range',min:0,max:2.5,step:0.05,default:1.0,note:'0=モノクロ'}
+ ]},
+ temperature:{name:'色温度 / ホワイトバランス',params:[
+  {key:'temp',label:'色温度',type:'range',min:-100,max:100,step:1,default:0,note:'−青 / ＋赤黄'},
+  {key:'tint',label:'色かぶり補正',type:'range',min:-100,max:100,step:1,default:0,note:'−緑 / ＋マゼンタ'}
+ ]},
+ rgb_balance:{name:'RGBバランス',params:[
+  {key:'r',label:'R (赤)',type:'range',min:0,max:2.0,step:0.05,default:1.0},
+  {key:'g',label:'G (緑)',type:'range',min:0,max:2.0,step:0.05,default:1.0},
+  {key:'b',label:'B (青)',type:'range',min:0,max:2.0,step:0.05,default:1.0}
+ ]},
  gray:{name:'グレースケール',params:[]},
  canny:{name:'エッジ抽出 (Canny)',params:[
   {key:'t1',label:'低閾値 (Threshold1)',type:'range',min:0,max:255,step:1,default:50},
@@ -160,6 +208,11 @@ const FILTER_META={
  ]},
  median:{name:'メディアン',params:[
   {key:'ksize',label:'カーネルサイズ',type:'range',min:1,max:31,step:2,default:5,odd:true,note:'奇数'}
+ ]},
+ denoise:{name:'ノイズ除去 (Bilateral)',params:[
+  {key:'d',label:'近傍サイズ (d)',type:'range',min:3,max:15,step:2,default:9,odd:true,note:'奇数'},
+  {key:'sigmaColor',label:'色シグマ',type:'range',min:10,max:150,step:5,default:75},
+  {key:'sigmaSpace',label:'空間シグマ',type:'range',min:10,max:150,step:5,default:75}
  ]},
  sharpen:{name:'シャープ化',params:[
   {key:'amount',label:'強さ',type:'range',min:0.2,max:5,step:0.1,default:1.0}
@@ -218,6 +271,10 @@ const FILTER_META={
   {key:'iterations',label:'回数',type:'range',min:1,max:10,step:1,default:1}
  ]},
  rotate:{name:'右に90°回転',params:[]},
+ rotate_free:{name:'任意角度回転',params:[
+  {key:'angle',label:'回転角度',type:'range',min:-180,max:180,step:1,default:0,note:'度 (反時計回り)'},
+  {key:'scale',label:'拡大率',type:'range',min:0.5,max:2.0,step:0.05,default:1.0}
+ ]},
  flip:{name:'反転',params:[
   {key:'code',label:'方向',type:'select',default:'1',options:[
    {value:'1',label:'左右反転'},
@@ -227,6 +284,12 @@ const FILTER_META={
  ]},
  resize:{name:'リサイズ',params:[
   {key:'percent',label:'倍率 (%)',type:'range',min:10,max:200,step:5,default:50}
+ ]},
+ crop:{name:'トリミング (切り抜き)',params:[
+  {key:'x',label:'開始 X (%)',type:'range',min:0,max:90,step:1,default:10},
+  {key:'y',label:'開始 Y (%)',type:'range',min:0,max:90,step:1,default:10},
+  {key:'w',label:'幅 (%)',type:'range',min:10,max:100,step:1,default:80},
+  {key:'h',label:'高さ (%)',type:'range',min:10,max:100,step:1,default:80}
  ]}
 };
 
@@ -254,6 +317,17 @@ function isSupportedImage(file){
  if(!file)return false;
  if(file.type&&file.type.startsWith('image/'))return true;
  return IMAGE_EXT.test(file.name||'');
+}
+function clamp255(v){return v<0?0:(v>255?255:v)}
+function applyLUT(mat,lut){
+ const d=mat.data, ch=mat.channels();
+ if(ch===4){
+  for(let i=0;i<d.length;i+=4){
+   d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]];
+  }
+ }else{
+  for(let i=0;i<d.length;i++)d[i]=lut[d[i]];
+ }
 }
 function render(mat){
  canvas.width=mat.cols;canvas.height=mat.rows;cv.imshow(canvas,mat);
@@ -301,11 +375,104 @@ function ensureOdd(val,min=1,max=51){
 }
 
 function process(type,src,params={}){
- let out=new cv.Mat(),g=null,kernel=null,edges=null,anchor=new cv.Point(-1,-1);
+ let out=new cv.Mat(),g=null,kernel=null,edges=null,rgb=null,hsvMat=null,rotMat=null,anchor=new cv.Point(-1,-1);
  try{
   const grayTypes=['canny','threshold','laplacian','sobelx','sobely','scharr','equalize','adaptive','dilate','erode','opening','closing','cartoon'];
   if(grayTypes.includes(type)){g=gray(src);g.copyTo(out)}else src.copyTo(out);
   switch(type){
+   case 'brightness_contrast':{
+    const alpha=Number(params.contrast);
+    const beta=Number(params.brightness);
+    const lut=new Uint8Array(256);
+    for(let i=0;i<256;i++)lut[i]=Math.round(clamp255((i-128)*alpha+128+beta));
+    applyLUT(out,lut);
+    break;
+   }
+   case 'gamma':{
+    const inv=1/Math.max(0.05,Number(params.gamma));
+    const lut=new Uint8Array(256);
+    for(let i=0;i<256;i++)lut[i]=Math.round(clamp255(Math.pow(i/255,inv)*255));
+    applyLUT(out,lut);
+    break;
+   }
+   case 'levels':{
+    const b=Number(params.black);
+    const w=Math.max(b+1,Number(params.white));
+    const inv=1/Math.max(0.05,Number(params.gamma));
+    const lut=new Uint8Array(256);
+    for(let i=0;i<256;i++){
+     const norm=Math.max(0,Math.min(1,(i-b)/(w-b)));
+     lut[i]=Math.round(clamp255(Math.pow(norm,inv)*255));
+    }
+    applyLUT(out,lut);
+    break;
+   }
+   case 'wwwl':{
+    const ww=Math.max(1,Number(params.ww));
+    const wl=Number(params.wl);
+    const low=wl-ww/2, high=wl+ww/2;
+    const lut=new Uint8Array(256);
+    for(let i=0;i<256;i++){
+     const v=i<=low?0:(i>=high?255:((i-low)/ww)*255);
+     lut[i]=Math.round(clamp255(v));
+    }
+    applyLUT(out,lut);
+    break;
+   }
+   case 'hsv':{
+    if(out.channels()>=3){
+     const hueShift=Number(params.hue);
+     const satScale=Number(params.sat);
+     rgb=new cv.Mat();hsvMat=new cv.Mat();
+     if(out.channels()===4)cv.cvtColor(out,rgb,cv.COLOR_RGBA2RGB);
+     else out.copyTo(rgb);
+     cv.cvtColor(rgb,hsvMat,cv.COLOR_RGB2HSV);
+     const d=hsvMat.data;
+     for(let i=0;i<d.length;i+=3){
+      let h=(d[i]+hueShift)%180;
+      if(h<0)h+=180;
+      d[i]=h;
+      d[i+1]=Math.round(clamp255(d[i+1]*satScale));
+     }
+     cv.cvtColor(hsvMat,rgb,cv.COLOR_HSV2RGB);
+     if(out.channels()===4){
+      const od=out.data, rd=rgb.data;
+      for(let i=0,j=0;i<od.length;i+=4,j+=3){
+       od[i]=rd[j];od[i+1]=rd[j+1];od[i+2]=rd[j+2];
+      }
+     }else{
+      rgb.copyTo(out);
+     }
+    }
+    break;
+   }
+   case 'temperature':{
+    if(out.channels()===4){
+     const t=Number(params.temp), tint=Number(params.tint);
+     const rOff=t*0.8+tint*0.4;
+     const gOff=-tint*0.6;
+     const bOff=-t*0.8+tint*0.4;
+     const d=out.data;
+     for(let i=0;i<d.length;i+=4){
+      d[i]=clamp255(d[i]+rOff);
+      d[i+1]=clamp255(d[i+1]+gOff);
+      d[i+2]=clamp255(d[i+2]+bOff);
+     }
+    }
+    break;
+   }
+   case 'rgb_balance':{
+    if(out.channels()===4){
+     const rS=Number(params.r), gS=Number(params.g), bS=Number(params.b);
+     const d=out.data;
+     for(let i=0;i<d.length;i+=4){
+      d[i]=clamp255(d[i]*rS);
+      d[i+1]=clamp255(d[i+1]*gS);
+      d[i+2]=clamp255(d[i+2]*bS);
+     }
+    }
+    break;
+   }
    case 'gray':
     if(g)g.copyTo(out);else{g=gray(src);g.copyTo(out)}
     break;
@@ -345,6 +512,25 @@ function process(type,src,params={}){
    case 'median':{
     const k=ensureOdd(params.ksize,1,31);
     cv.medianBlur(out,out,k);
+    break;
+   }
+   case 'denoise':{
+    const dSize=ensureOdd(params.d,3,15);
+    const sc=Number(params.sigmaColor);
+    const ss=Number(params.sigmaSpace);
+    if(out.channels()===4){
+     rgb=new cv.Mat();hsvMat=new cv.Mat();
+     cv.cvtColor(out,rgb,cv.COLOR_RGBA2RGB);
+     cv.bilateralFilter(rgb,hsvMat,dSize,sc,ss);
+     const od=out.data, rd=hsvMat.data;
+     for(let i=0,j=0;i<od.length;i+=4,j+=3){
+      od[i]=rd[j];od[i+1]=rd[j+1];od[i+2]=rd[j+2];
+     }
+    }else{
+     hsvMat=new cv.Mat();
+     cv.bilateralFilter(out,hsvMat,dSize,sc,ss);
+     hsvMat.copyTo(out);
+    }
     break;
    }
    case 'sharpen':{
@@ -412,6 +598,16 @@ function process(type,src,params={}){
    case 'rotate':
     cv.rotate(out,out,cv.ROTATE_90_CLOCKWISE);
     break;
+   case 'rotate_free':{
+    const angle=Number(params.angle), scale=Number(params.scale);
+    const center=new cv.Point(out.cols/2,out.rows/2);
+    rotMat=cv.getRotationMatrix2D(center,angle,scale);
+    const dst=new cv.Mat();
+    cv.warpAffine(out,dst,rotMat,new cv.Size(out.cols,out.rows),cv.INTER_LINEAR,cv.BORDER_CONSTANT,new cv.Scalar(0,0,0,0));
+    out.delete();
+    out=dst;
+    break;
+   }
    case 'flip':
     cv.flip(out,out,Number(params.code));
     break;
@@ -423,10 +619,22 @@ function process(type,src,params={}){
     cv.resize(out,out,new cv.Size(nw,nh),0,0,interp);
     break;
    }
+   case 'crop':{
+    const rx=Math.max(0,Math.min(out.cols-1,Math.round(out.cols*(Number(params.x)/100))));
+    const ry=Math.max(0,Math.min(out.rows-1,Math.round(out.rows*(Number(params.y)/100))));
+    const rw=Math.max(1,Math.min(out.cols-rx,Math.round(out.cols*(Number(params.w)/100))));
+    const rh=Math.max(1,Math.min(out.rows-ry,Math.round(out.rows*(Number(params.h)/100))));
+    const roi=out.roi(new cv.Rect(rx,ry,rw,rh));
+    const cropped=roi.clone();
+    roi.delete();
+    out.delete();
+    out=cropped;
+    break;
+   }
   }
   return out;
  }catch(err){deleteMat(out);throw err}
- finally{deleteMat(g);deleteMat(kernel);deleteMat(edges)}
+ finally{deleteMat(g);deleteMat(kernel);deleteMat(edges);deleteMat(rgb);deleteMat(hsvMat);deleteMat(rotMat)}
 }
 
 function renderParamPanel(type){
