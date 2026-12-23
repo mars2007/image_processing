@@ -298,25 +298,27 @@ const FILTER_META={
 };
 
 const filterValues={};
-function getParams(type){
- const meta=FILTER_META[type];
- if(!filterValues[type]){
-  filterValues[type]={};
-  for(const p of meta.params)filterValues[type][p.key]=p.default;
- }
- return filterValues[type];
-}
 function resetFilterParams(type){
  const meta=FILTER_META[type];
+ if(!meta)return;
  filterValues[type]={};
  for(const p of meta.params)filterValues[type][p.key]=p.default;
 }
 function resetAllFilterParams(){
- Object.keys(filterValues).forEach(k=>delete filterValues[k]);
+ for(const k of Object.keys(filterValues))delete filterValues[k];
+ for(const [type,meta] of Object.entries(FILTER_META)){
+  filterValues[type]={};
+  for(const p of meta.params)filterValues[type][p.key]=p.default;
+ }
+}
+function getParams(type){
+ if(!filterValues[type])resetFilterParams(type);
+ return filterValues[type];
 }
 function cloneFilterValues(){
  return JSON.parse(JSON.stringify(filterValues));
 }
+resetAllFilterParams();
 
 function status(msg,ok=false){$('status').textContent=msg;$('dot').classList.toggle('ok',ok)}
 function showError(msg){const e=$('error');e.textContent=msg;e.style.display='block'}
@@ -389,7 +391,11 @@ function applySnapshot(s){
  baseMat=s.baseMat;
  activeFilter=s.activeFilter;
  resetAllFilterParams();
- Object.assign(filterValues,JSON.parse(JSON.stringify(s.filterValues||{})));
+ if(s.filterValues){
+  for(const [type,vals] of Object.entries(s.filterValues)){
+   if(filterValues[type])Object.assign(filterValues[type],vals);
+  }
+ }
  buttons.forEach(b=>b.classList.toggle('active',b.dataset.filter===activeFilter));
  renderParamPanel(activeFilter);
  render(current);
@@ -732,12 +738,14 @@ function renderParamPanel(type){
 
   if(p.type==='select'){
    const sel=document.createElement('select');
+   sel.autocomplete='off';
    p.options.forEach(opt=>{
     const o=document.createElement('option');
     o.value=opt.value;o.textContent=opt.label;
-    if(String(values[p.key])===String(opt.value))o.selected=true;
+    o.selected=String(values[p.key])===String(opt.value);
     sel.appendChild(o);
    });
+   sel.value=String(values[p.key]);
    sel.addEventListener('change',()=>{
     commitPendingUndo();
     pushUndo();
@@ -747,20 +755,27 @@ function renderParamPanel(type){
    });
    inputs.appendChild(sel);
   }else{
+   const valStr=String(values[p.key]);
    const range=document.createElement('input');
    range.type='range';
-   range.min=p.min;range.max=p.max;range.step=p.step;range.value=values[p.key];
+   range.autocomplete='off';
+   range.min=p.min;range.max=p.max;range.step=p.step;
+   range.defaultValue=valStr;
+   range.value=valStr;
 
    const num=document.createElement('input');
    num.type='number';
-   num.min=p.min;num.max=p.max;num.step=p.step;num.value=values[p.key];
+   num.autocomplete='off';
+   num.min=p.min;num.max=p.max;num.step=p.step;
+   num.defaultValue=valStr;
+   num.value=valStr;
 
    const onChange=(raw,normalize=false)=>{
     let v=Number(raw);
     if(Number.isNaN(v))return;
     if(normalize){
      v=p.odd?ensureOdd(v,p.min,p.max):Math.max(p.min,Math.min(p.max,v));
-     range.value=v;num.value=v;
+     range.value=String(v);num.value=String(v);
     }else if(p.odd){
      v=ensureOdd(v,p.min,p.max);
     }
@@ -779,7 +794,7 @@ function renderParamPanel(type){
     const v=Number(num.value);
     if(!Number.isNaN(v)&&v>=p.min&&v<=p.max){
      if(!pendingHistorySnap)pendingHistorySnap=makeSnapshot();
-     range.value=v;
+     range.value=String(v);
      onChange(v,false);
     }
    });
@@ -841,6 +856,7 @@ $('resetParams').addEventListener('click',()=>{
  renderParamPanel(activeFilter);
  reapplyActive();
  refreshHistory();
+ status('このフィルタのパラメータを初期値に戻しました',true);
 });
 
 function doUndo(){
@@ -862,11 +878,13 @@ $('undo').onclick=doUndo;
 $('redo').onclick=doRedo;
 $('reset').onclick=()=>{
  if(!original)return;
- commitPendingUndo();
+ deleteSnapshot(pendingHistorySnap);
+ pendingHistorySnap=null;
  pushUndo();
  resetAllFilterParams();
  clearActiveFilter();
  setCurrent(original.clone());
+ status('画像と全パラメータをリセットしました',true);
 };
 $('download').onclick=()=>{if(!hasImage)return;const a=document.createElement('a');a.download='pixel-lab-result.png';a.href=canvas.toDataURL('image/png');a.click()};
 
