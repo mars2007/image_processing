@@ -62,8 +62,11 @@ footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
     <canvas id="canvas" style="display:none"></canvas>
    </div>
    <div class="actions">
-    <button id="undo" disabled>↶ 元に戻す</button><button id="redo" disabled>↷ やり直す</button><button id="reset" disabled>リセット</button>
-    <span class="spacer"></span><button class="primary" id="download" disabled>↓ 画像を保存</button>
+    <button id="undo" title="元に戻す (Ctrl+Z)" disabled>↶ 元に戻す</button>
+    <button id="redo" title="やり直す (Ctrl+Y)" disabled>↷ やり直す</button>
+    <button id="reset" disabled>リセット</button>
+    <span class="spacer"></span>
+    <button class="primary" id="download" disabled>↓ 画像を保存</button>
    </div>
    <div class="error" id="error"></div>
   </section>
@@ -150,7 +153,8 @@ footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
 <script>
 const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
 let cvReady=false, hasImage=false, original=null, current=null, baseMat=null, activeFilter=null;
-let undoStack=[], redoStack=[], busy=false;
+let undoStack=[], redoStack=[], pendingHistorySnap=null, busy=false;
+const MAX_HISTORY=20;
 const buttons=[...document.querySelectorAll('[data-filter]')];
 const IMAGE_EXT=/\.(jpe?g|png|bmp|webp|gif|avif|ico|svg|tiff?)$/i;
 
@@ -307,6 +311,12 @@ function resetFilterParams(type){
  filterValues[type]={};
  for(const p of meta.params)filterValues[type][p.key]=p.default;
 }
+function resetAllFilterParams(){
+ Object.keys(filterValues).forEach(k=>delete filterValues[k]);
+}
+function cloneFilterValues(){
+ return JSON.parse(JSON.stringify(filterValues));
+}
 
 function status(msg,ok=false){$('status').textContent=msg;$('dot').classList.toggle('ok',ok)}
 function showError(msg){const e=$('error');e.textContent=msg;e.style.display='block'}
@@ -334,9 +344,63 @@ function render(mat){
  canvas.style.display='block';$('empty').style.display='none';
  $('imageInfo').textContent=`${mat.cols} × ${mat.rows}px`;
 }
+
+function makeSnapshot(){
+ if(!current)return null;
+ return{
+  mat:current.clone(),
+  baseMat:baseMat?baseMat.clone():null,
+  activeFilter,
+  filterValues:cloneFilterValues()
+ };
+}
+function deleteSnapshot(s){
+ if(!s)return;
+ deleteMat(s.mat);
+ deleteMat(s.baseMat);
+}
+function pushUndo(snap=null){
+ const s=snap||makeSnapshot();
+ if(!s)return;
+ undoStack.push(s);
+ if(undoStack.length>MAX_HISTORY)deleteSnapshot(undoStack.shift());
+ redoStack.forEach(deleteSnapshot);
+ redoStack=[];
+}
+function commitPendingUndo(){
+ if(!pendingHistorySnap)return;
+ pushUndo(pendingHistorySnap);
+ pendingHistorySnap=null;
+ refreshHistory();
+}
+function clearHistory(){
+ undoStack.forEach(deleteSnapshot);
+ redoStack.forEach(deleteSnapshot);
+ deleteSnapshot(pendingHistorySnap);
+ undoStack=[];
+ redoStack=[];
+ pendingHistorySnap=null;
+}
+function applySnapshot(s){
+ if(!s)return;
+ deleteMat(current);
+ deleteMat(baseMat);
+ current=s.mat;
+ baseMat=s.baseMat;
+ activeFilter=s.activeFilter;
+ resetAllFilterParams();
+ Object.assign(filterValues,JSON.parse(JSON.stringify(s.filterValues||{})));
+ buttons.forEach(b=>b.classList.toggle('active',b.dataset.filter===activeFilter));
+ renderParamPanel(activeFilter);
+ render(current);
+ refreshHistory();
+}
 function refreshHistory(){
- $('undo').disabled=!undoStack.length;
- $('redo').disabled=!redoStack.length;
+ const u=$('undo'), r=$('redo');
+ u.disabled=!undoStack.length;
+ r.disabled=!redoStack.length;
+ u.textContent=undoStack.length?`↶ 元に戻す (${undoStack.length})`:'↶ 元に戻す';
+ r.textContent=redoStack.length?`↷ やり直す (${redoStack.length})`:'↷ やり直す';
  $('reset').disabled=!original;
  $('download').disabled=!hasImage;
 }
@@ -348,22 +412,21 @@ function clearActiveFilter(){
 }
 function initMatsFromCanvas(){
  const mat=matFromCanvas();
- deleteMat(original);deleteMat(current);deleteMat(baseMat);baseMat=null;activeFilter=null;
- undoStack.forEach(deleteMat);redoStack.forEach(deleteMat);
- undoStack=[];redoStack=[];
+ clearHistory();
+ resetAllFilterParams();
+ deleteMat(original);deleteMat(current);deleteMat(baseMat);
+ baseMat=null;activeFilter=null;
  original=mat.clone();current=mat;
  render(current);refreshHistory();
  buttons.forEach(b=>b.classList.remove('active'));
  renderParamPanel(null);
  status('画像を処理できます',true);
 }
-function setCurrent(mat,record=true){
- if(record&&current){
-  undoStack.push(current.clone());
-  if(undoStack.length>20)deleteMat(undoStack.shift());
-  redoStack.forEach(deleteMat);redoStack=[];
- }
- deleteMat(current);current=mat;render(current);refreshHistory();
+function setCurrent(mat){
+ deleteMat(current);
+ current=mat;
+ render(current);
+ refreshHistory();
 }
 function gray(src){let g=new cv.Mat();if(src.channels()===1)src.copyTo(g);else cv.cvtColor(src,g,cv.COLOR_RGBA2GRAY);return g}
 function ensureOdd(val,min=1,max=51){
@@ -676,8 +739,11 @@ function renderParamPanel(type){
     sel.appendChild(o);
    });
    sel.addEventListener('change',()=>{
+    commitPendingUndo();
+    pushUndo();
     values[p.key]=sel.value;
     reapplyActive();
+    refreshHistory();
    });
    inputs.appendChild(sel);
   }else{
@@ -703,17 +769,25 @@ function renderParamPanel(type){
    };
 
    range.addEventListener('input',()=>{
+    if(!pendingHistorySnap)pendingHistorySnap=makeSnapshot();
     num.value=range.value;
     onChange(range.value,false);
    });
+   range.addEventListener('change',()=>commitPendingUndo());
+
    num.addEventListener('input',()=>{
     const v=Number(num.value);
     if(!Number.isNaN(v)&&v>=p.min&&v<=p.max){
+     if(!pendingHistorySnap)pendingHistorySnap=makeSnapshot();
      range.value=v;
      onChange(v,false);
     }
    });
-   num.addEventListener('change',()=>onChange(num.value,true));
+   num.addEventListener('change',()=>{
+    if(!pendingHistorySnap)pendingHistorySnap=makeSnapshot();
+    onChange(num.value,true);
+    commitPendingUndo();
+   });
 
    inputs.appendChild(range);
    inputs.appendChild(num);
@@ -732,7 +806,7 @@ function reapplyActive(){
  busy=true;clearError();
  try{
   const result=process(activeFilter,baseMat,getParams(activeFilter));
-  setCurrent(result,false);
+  setCurrent(result);
  }catch(e){showError('処理に失敗しました: '+e.message);console.error(e)}
  finally{busy=false}
 }
@@ -742,23 +816,70 @@ function apply(type){
  if(!original||busy)return;
  busy=true;clearError();
  try{
+  commitPendingUndo();
   const src=$('chain').checked?current:original;
+  const snap=makeSnapshot();
+  const newBase=src.clone();
+  const result=process(type,newBase,getParams(type));
+  pushUndo(snap);
   deleteMat(baseMat);
-  baseMat=src.clone();
+  baseMat=newBase;
   activeFilter=type;
-  const result=process(type,baseMat,getParams(type));
-  setCurrent(result,true);
+  setCurrent(result);
   buttons.forEach(b=>b.classList.toggle('active',b.dataset.filter===type));
   renderParamPanel(type);
  }catch(e){showError('処理に失敗しました: '+e.message);console.error(e)}
  finally{busy=false}
 }
 buttons.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.filter)));
+
 $('resetParams').addEventListener('click',()=>{
  if(!activeFilter)return;
+ commitPendingUndo();
+ pushUndo();
  resetFilterParams(activeFilter);
  renderParamPanel(activeFilter);
  reapplyActive();
+ refreshHistory();
+});
+
+function doUndo(){
+ commitPendingUndo();
+ if(!undoStack.length)return;
+ const prev=undoStack.pop();
+ redoStack.push(makeSnapshot());
+ applySnapshot(prev);
+}
+function doRedo(){
+ commitPendingUndo();
+ if(!redoStack.length)return;
+ const next=redoStack.pop();
+ undoStack.push(makeSnapshot());
+ applySnapshot(next);
+}
+
+$('undo').onclick=doUndo;
+$('redo').onclick=doRedo;
+$('reset').onclick=()=>{
+ if(!original)return;
+ commitPendingUndo();
+ pushUndo();
+ resetAllFilterParams();
+ clearActiveFilter();
+ setCurrent(original.clone());
+};
+$('download').onclick=()=>{if(!hasImage)return;const a=document.createElement('a');a.download='pixel-lab-result.png';a.href=canvas.toDataURL('image/png');a.click()};
+
+window.addEventListener('keydown',e=>{
+ const tag=(e.target&&e.target.tagName)||'';
+ if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
+ const mod=e.ctrlKey||e.metaKey;
+ if(!mod)return;
+ if(e.key.toLowerCase()==='z'&&!e.shiftKey){
+  if(undoStack.length){e.preventDefault();doUndo();}
+ }else if(e.key.toLowerCase()==='y'||(e.key.toLowerCase()==='z'&&e.shiftKey)){
+  if(redoStack.length){e.preventDefault();doRedo();}
+ }
 });
 
 function loadFile(file){
@@ -805,10 +926,7 @@ const dz=$('dropzone');
 ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.outline='2px solid #72e0c1'}));
 ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.outline='none'}));
 dz.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
-$('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(current.clone());deleteMat(current);current=undoStack.pop();clearActiveFilter();render(current);refreshHistory()};
-$('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(current.clone());deleteMat(current);current=redoStack.pop();clearActiveFilter();render(current);refreshHistory()};
-$('reset').onclick=()=>{if(!original)return;clearActiveFilter();setCurrent(original.clone(),true)};
-$('download').onclick=()=>{if(!hasImage)return;const a=document.createElement('a');a.download='pixel-lab-result.png';a.href=canvas.toDataURL('image/png');a.click()};
+
 function ready(){
  if(cvReady)return;
  cvReady=true;
@@ -826,6 +944,6 @@ var Module={onRuntimeInitialized:ready,onAbort:reason=>{status('OpenCV.js の起
 const waitCV=()=>{if(window.cv&&cv.Mat){if(cv.getBuildInformation){ready();}else{cv.onRuntimeInitialized=ready}}else setTimeout(waitCV,150)};
 waitCV();
 refreshHistory();
-window.addEventListener('beforeunload',()=>{deleteMat(original);deleteMat(current);deleteMat(baseMat);undoStack.forEach(deleteMat);redoStack.forEach(deleteMat)});
+window.addEventListener('beforeunload',()=>{clearHistory();deleteMat(original);deleteMat(current);deleteMat(baseMat)});
 </script>
 </body></html>
