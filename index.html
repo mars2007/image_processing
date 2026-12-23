@@ -1,350 +1,266 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OpenCV.js 画像処理デモ</title>
-    <style>
-        body { font-family: Arial, sans-serif; text-align: center; margin: 20px; }
-        input { margin: 10px; }
-        canvas { margin: 10px; border: 1px solid black; }
-        button { margin: 5px; padding: 5px 10px; }
-        button:disabled { opacity: 0.5; }
-        #loading { color: red; font-weight: bold; }
-        #error-message { color: red; font-weight: bold; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIXEL LAB | OpenCV Image Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#19243a;--line:#293650;--text:#edf3ff;--muted:#91a0bb;--accent:#72e0c1;--blue:#7aa8ff;--danger:#ff7d91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#1b3150 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,"Noto Sans JP",system-ui,sans-serif}
+header{max-width:1240px;margin:auto;padding:28px 24px 18px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#72e0c1,#7aa8ff);display:grid;place-items:center;color:#071322;font-size:23px;font-weight:900;box-shadow:0 8px 28px #72e0c133}
+h1{font-size:clamp(20px,3vw,27px);letter-spacing:.02em;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:2px}
+.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#e7b65f}.dot.ok{background:var(--accent);box-shadow:0 0 12px #72e0c1}
+main{max-width:1240px;margin:auto;padding:0 24px 44px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:18px}
+.panel{background:linear-gradient(160deg,#172238,#111a2b);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px #0003;overflow:hidden}
+.panel-head{padding:16px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head strong{font-size:14px}.hint{font-size:11px;color:var(--muted)}
+.preview-wrap{padding:18px;min-height:410px;display:grid;place-items:center;background:linear-gradient(45deg,#10192a 25%,transparent 25%),linear-gradient(-45deg,#10192a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#10192a 75%),linear-gradient(-45deg,transparent 75%,#10192a 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+canvas{display:block;max-width:100%;max-height:66vh;width:auto;height:auto;border-radius:8px;box-shadow:0 12px 35px #0008}
+.empty{max-width:380px;text-align:center;color:var(--muted);padding:30px}.empty .big{font-size:42px;margin-bottom:8px}.empty strong{display:block;color:var(--text);font-size:17px;margin-bottom:5px}
+.actions{padding:14px 18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button,.file-label{border:1px solid #34435f;background:#202d45;color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;font-size:12px;cursor:pointer;transition:.18s}
+button:hover,.file-label:hover{border-color:var(--accent);transform:translateY(-1px)}button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+button.primary,.file-label{background:linear-gradient(135deg,#72e0c1,#6bb9dc);border:0;color:#071522;font-weight:750}
+button.ghost{background:transparent}.spacer{flex:1}
+.side{display:flex;flex-direction:column;gap:18px}.section{padding:16px 17px}.section h2{font-size:13px;margin:0 0 12px;color:#c8d5eb;letter-spacing:.04em}
+.upload{border:1px dashed #536581;border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px;background:#101a2b;cursor:pointer}
+.upload .ico{font-size:23px}.upload p{margin:0;color:var(--muted);font-size:11px}.upload b{display:block;color:var(--text);font-size:13px}
+#upload{display:none}.filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.filter{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 9px;background:#1a2740;border-color:#2b3a56;min-height:43px}.filter .symbol{width:23px;text-align:center;color:var(--accent);font-size:15px}.filter.active{border-color:var(--accent);background:#203b46}
+.toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:13px}.toggle input{accent-color:var(--accent);width:16px;height:16px}
+.note{font-size:11px;color:var(--muted);margin:10px 0 0}.error{display:none;margin:0 18px 14px;padding:10px 12px;background:#482333;color:#ffdce2;border:1px solid #854456;border-radius:10px;font-size:12px;word-break:break-word}
+footer{text-align:center;color:#66748e;font-size:11px;padding:0 20px 24px}
+@media(max-width:850px){main{grid-template-columns:1fr}.preview-wrap{min-height:300px}header{padding:20px 16px}main{padding:0 16px 30px}}
+@media(max-width:440px){.filter-grid{grid-template-columns:1fr 1fr}.panel-head{padding:13px}.preview-wrap{padding:10px;min-height:240px}}
+</style>
 </head>
 <body>
-    <h2>OpenCV.js 画像処理デモ</h2>
-    <div id="loading">OpenCVを読み込み中です。しばらくお待ちください...</div>
-    <div id="error-message" style="display: none;"></div>
-    
-    <input type="file" id="upload" accept="image/*" disabled>
-    <br>
-    <canvas id="canvas" width="400" height="300"></canvas>
-    <br>
-    <label><input type="checkbox" id="chainProcess" checked /> 連続フィルタ適用</label>
-    <br>
-    <button id="cannyBtn" disabled>エッジ抽出</button>
-    <button id="blurBtn" disabled>ぼかし</button>
-    <button id="thresholdBtn" disabled>二値化</button>
-    <button id="invertBtn" disabled>色反転</button>
-    <button id="boxFilterBtn" disabled>平滑化 (Box)</button>
-    <button id="medianBlurBtn" disabled>メディアンフィルタ</button>
-    <button id="laplacianBtn" disabled>ラプラシアン</button>
-    <button id="sobelXBtn" disabled>ソーベル (X)</button>
-    <button id="sobelYBtn" disabled>ソーベル (Y)</button>
-    <button id="embossBtn" disabled>エンボス</button>
-    <button id="histEqualBtn" disabled>ヒストグラム均等化</button>
-    <button id="adaptiveThresholdBtn" disabled>アダプティブ二値化</button>
-    <button id="dilateBtn" disabled>膨張処理</button>
-    <button id="erodeBtn" disabled>収縮処理</button>
-    <button id="openMorphBtn" disabled>オープニング</button>
-    <button id="closeMorphBtn" disabled>クロージング</button>
-    <button id="scharrBtn" disabled>エッジ検出 (Scharr)</button>
-    <button id="sharpenBtn" disabled>シャープ化</button>
-    <button id="cartoonBtn" disabled>カートゥーン化</button>
-    <button id="rotateBtn" disabled>回転</button>
-    <button id="resizeBtn" disabled>リサイズ</button>
-    <button id="flipBtn" disabled>反転</button>
-    <br>
-    <button id="resetBtn" disabled>リセット</button>
+<header>
+ <div class="brand"><div class="logo">P</div><div><h1>PIXEL LAB</h1><div class="sub">OpenCV.js · IMAGE PROCESSING STUDIO</div></div></div>
+ <div class="status"><span class="dot" id="dot"></span><span id="status">画像処理エンジンを起動中…</span></div>
+</header>
+<main>
+ <section class="panel">
+  <div class="panel-head"><strong>プレビュー</strong><span class="hint" id="imageInfo">画像を読み込んでください</span></div>
+  <div class="preview-wrap" id="dropzone">
+   <div class="empty" id="empty"><div class="big">▧</div><strong>画像をここにドロップ</strong>または右側の「画像を選択」から読み込んでください。</div>
+   <canvas id="canvas" style="display:none"></canvas>
+  </div>
+  <div class="actions">
+   <button id="undo" disabled>↶ 元に戻す</button><button id="redo" disabled>↷ やり直す</button><button id="reset" disabled>リセット</button>
+   <span class="spacer"></span><button class="primary" id="download" disabled>↓ 画像を保存</button>
+  </div>
+  <div class="error" id="error"></div>
+ </section>
+ <aside class="side">
+  <section class="panel section">
+   <h2>画像を読み込む</h2>
+   <label class="upload" for="upload"><span class="ico">＋</span><span><b>画像を選択</b><p>JPEG / PNG / BMP / WebP / GIF · 端末内で処理</p></span></label>
+   <input type="file" id="upload" accept="image/jpeg,image/png,image/bmp,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.bmp,.webp,.gif,.avif">
+   <label class="toggle"><input type="checkbox" id="chain" checked> フィルタを連続して適用する</label>
+   <p class="note">OFFの場合、各フィルタは元画像から処理します。</p>
+  </section>
+  <section class="panel section">
+   <h2>基本フィルタ</h2>
+   <div class="filter-grid">
+    <button class="filter" data-filter="gray"><span class="symbol">◐</span>グレースケール</button>
+    <button class="filter" data-filter="canny"><span class="symbol">⌁</span>エッジ抽出</button>
+    <button class="filter" data-filter="blur"><span class="symbol">◌</span>ぼかし</button>
+    <button class="filter" data-filter="threshold"><span class="symbol">◧</span>二値化</button>
+    <button class="filter" data-filter="invert"><span class="symbol">◑</span>色反転</button>
+    <button class="filter" data-filter="box"><span class="symbol">▦</span>平滑化 (Box)</button>
+    <button class="filter" data-filter="median"><span class="symbol">▤</span>メディアン</button>
+    <button class="filter" data-filter="sharpen"><span class="symbol">✧</span>シャープ化</button>
+   </div>
+  </section>
+  <section class="panel section">
+   <h2>輪郭・形態・効果</h2>
+   <div class="filter-grid">
+    <button class="filter" data-filter="laplacian"><span class="symbol">⌗</span>ラプラシアン</button>
+    <button class="filter" data-filter="sobelx"><span class="symbol">↔</span>ソーベル X</button>
+    <button class="filter" data-filter="sobely"><span class="symbol">↕</span>ソーベル Y</button>
+    <button class="filter" data-filter="scharr"><span class="symbol">⌁</span>Scharr</button>
+    <button class="filter" data-filter="emboss"><span class="symbol">▧</span>エンボス</button>
+    <button class="filter" data-filter="equalize"><span class="symbol">▥</span>濃度補正</button>
+    <button class="filter" data-filter="adaptive"><span class="symbol">▨</span>適応的二値化</button>
+    <button class="filter" data-filter="cartoon"><span class="symbol">▣</span>カートゥーン</button>
+    <button class="filter" data-filter="dilate"><span class="symbol">＋</span>膨張</button>
+    <button class="filter" data-filter="erode"><span class="symbol">－</span>収縮</button>
+    <button class="filter" data-filter="opening"><span class="symbol">◇</span>オープニング</button>
+    <button class="filter" data-filter="closing"><span class="symbol">◆</span>クロージング</button>
+   </div>
+  </section>
+  <section class="panel section">
+   <h2>変形</h2>
+   <div class="filter-grid">
+    <button class="filter" data-filter="rotate"><span class="symbol">⟳</span>右に90°回転</button>
+    <button class="filter" data-filter="flip"><span class="symbol">⇋</span>左右反転</button>
+    <button class="filter" data-filter="resize"><span class="symbol">↘</span>50%に縮小</button>
+   </div>
+  </section>
+ </aside>
+</main>
+<footer>PIXEL LAB — OpenCV.js によるブラウザー内画像処理。画像はサーバーへ送信されません。</footer>
+<script>
+const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+let cvReady=false, hasImage=false, original=null, current=null, undoStack=[], redoStack=[], busy=false;
+const buttons=[...document.querySelectorAll('[data-filter]')];
+const IMAGE_EXT=/\.(jpe?g|png|bmp|webp|gif|avif|ico|svg|tiff?)$/i;
 
-    <script>
-        // 要素の参照を取得
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        const uploadEl = document.getElementById('upload');
-        const loadingEl = document.getElementById('loading');
-        const errorEl = document.getElementById('error-message');
-        const cannyBtn = document.getElementById('cannyBtn');
-        const blurBtn = document.getElementById('blurBtn');
-        const thresholdBtn = document.getElementById('thresholdBtn');
-        const invertBtn = document.getElementById('invertBtn');
-        const boxFilterBtn = document.getElementById('boxFilterBtn');
-        const medianBlurBtn = document.getElementById('medianBlurBtn');
-        const laplacianBtn = document.getElementById('laplacianBtn');
-        const sobelXBtn = document.getElementById('sobelXBtn');
-        const sobelYBtn = document.getElementById('sobelYBtn');
-        const embossBtn = document.getElementById('embossBtn');
-        const histEqualBtn = document.getElementById('histEqualBtn');
-        const adaptiveThresholdBtn = document.getElementById('adaptiveThresholdBtn');
-        const dilateBtn = document.getElementById('dilateBtn');
-        const erodeBtn = document.getElementById('erodeBtn');
-        const openMorphBtn = document.getElementById('openMorphBtn');
-        const closeMorphBtn = document.getElementById('closeMorphBtn');
-        const scharrBtn = document.getElementById('scharrBtn');
-        const sharpenBtn = document.getElementById('sharpenBtn');
-        const cartoonBtn = document.getElementById('cartoonBtn');
-        const rotateBtn = document.getElementById('rotateBtn');
-        const resizeBtn = document.getElementById('resizeBtn');
-        const flipBtn = document.getElementById('flipBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const chainProcess = document.getElementById('chainProcess');
-        
-        // 画像処理用の変数
-        let srcMat = null;
-        let dstMat = null;
-        let currentMat = null;  // チェックボックスの状態に応じて、出力を次の入力に渡す
+function status(msg,ok=false){$('status').textContent=msg;$('dot').classList.toggle('ok',ok)}
+function showError(msg){const e=$('error');e.textContent=msg;e.style.display='block'}
+function clearError(){$('error').style.display='none'}
+function deleteMat(m){if(m){try{m.delete()}catch(_){}}}
+function matFromCanvas(){return cv.imread(canvas)}
+function isSupportedImage(file){
+ if(!file)return false;
+ if(file.type&&file.type.startsWith('image/'))return true;
+ return IMAGE_EXT.test(file.name||'');
+}
+function render(mat){
+ canvas.width=mat.cols;canvas.height=mat.rows;cv.imshow(canvas,mat);
+ canvas.style.display='block';$('empty').style.display='none';
+ $('imageInfo').textContent=`${mat.cols} × ${mat.rows}px`;
+}
+function refreshHistory(){
+ $('undo').disabled=!undoStack.length;
+ $('redo').disabled=!redoStack.length;
+ $('reset').disabled=!original;
+ $('download').disabled=!hasImage;
+}
+function initMatsFromCanvas(){
+ const mat=matFromCanvas();
+ deleteMat(original);deleteMat(current);
+ undoStack.forEach(deleteMat);redoStack.forEach(deleteMat);
+ undoStack=[];redoStack=[];
+ original=mat.clone();current=mat;
+ render(current);refreshHistory();
+ buttons.forEach(b=>b.classList.remove('active'));
+ status('画像を処理できます',true);
+}
+function setCurrent(mat,record=true){
+ if(record&&current){
+  undoStack.push(current.clone());
+  if(undoStack.length>20)deleteMat(undoStack.shift());
+  redoStack.forEach(deleteMat);redoStack=[];
+ }
+ deleteMat(current);current=mat;render(current);refreshHistory();
+}
+function gray(src){let g=new cv.Mat();if(src.channels()===1)src.copyTo(g);else cv.cvtColor(src,g,cv.COLOR_RGBA2GRAY);return g}
+function process(type,src){
+ let out=new cv.Mat(),g=null,kernel=null,edges=null,rot=null;
+ try{
+  const grayTypes=['canny','threshold','laplacian','sobelx','sobely','equalize','adaptive','dilate','erode','opening','closing','cartoon'];
+  if(grayTypes.includes(type)){g=gray(src);g.copyTo(out)}else src.copyTo(out);
+  switch(type){
+   case 'gray': if(g)g.copyTo(out);else{g=gray(src);g.copyTo(out)} break;
+   case 'canny':cv.Canny(g,out,50,150);break;
+   case 'blur':cv.GaussianBlur(out,out,new cv.Size(15,15),0);break;
+   case 'threshold':cv.threshold(g,out,128,255,cv.THRESH_BINARY);break;
+   case 'invert':cv.bitwise_not(out,out);break;
+   case 'box':cv.blur(out,out,new cv.Size(9,9));break;
+   case 'median':cv.medianBlur(out,out,5);break;
+   case 'laplacian':cv.Laplacian(g,out,cv.CV_8U);break;
+   case 'sobelx':cv.Sobel(g,out,cv.CV_8U,1,0,3);break;
+   case 'sobely':cv.Sobel(g,out,cv.CV_8U,0,1,3);break;
+   case 'scharr':g=gray(src);cv.Scharr(g,out,cv.CV_8U,1,0);break;
+   case 'emboss':kernel=cv.matFromArray(3,3,cv.CV_32F,[-2,-1,0,-1,1,1,0,1,2]);cv.filter2D(out,out,-1,kernel);break;
+   case 'sharpen':kernel=cv.matFromArray(3,3,cv.CV_32F,[0,-1,0,-1,5,-1,0,-1,0]);cv.filter2D(out,out,-1,kernel);break;
+   case 'equalize':cv.equalizeHist(g,out);break;
+   case 'adaptive':cv.adaptiveThreshold(g,out,255,cv.ADAPTIVE_THRESH_GAUSSIAN_C,cv.THRESH_BINARY,11,2);break;
+   case 'dilate':case 'erode':case 'opening':case 'closing':
+    kernel=cv.Mat.ones(3,3,cv.CV_8U);
+    if(type==='dilate')cv.dilate(g,out,kernel);else if(type==='erode')cv.erode(g,out,kernel);
+    else cv.morphologyEx(g,out,type==='opening'?cv.MORPH_OPEN:cv.MORPH_CLOSE,kernel);break;
+   case 'cartoon':
+    edges=new cv.Mat();cv.medianBlur(g,g,7);cv.Canny(g,edges,50,150);cv.bitwise_not(edges,edges);cv.cvtColor(edges,out,cv.COLOR_GRAY2RGBA);break;
+   case 'rotate':cv.rotate(out,out,cv.ROTATE_90_CLOCKWISE);break;
+   case 'flip':cv.flip(out,out,1);break;
+   case 'resize':cv.resize(out,out,new cv.Size(Math.max(1,Math.round(out.cols*.5)),Math.max(1,Math.round(out.rows*.5))),0,0,cv.INTER_AREA);break;
+  }
+  return out;
+ }catch(err){deleteMat(out);throw err}
+ finally{deleteMat(g);deleteMat(kernel);deleteMat(edges);deleteMat(rot)}
+}
+function apply(type){
+ if(!cvReady){showError('OpenCV.js の起動完了をお待ちください。');return}
+ if(!original||busy)return;
+ busy=true;clearError();
+ try{
+  const base=$('chain').checked?current:original;
+  const result=process(type,base);
+  setCurrent(result,true);
+  buttons.forEach(b=>b.classList.toggle('active',b.dataset.filter===type));
+ }catch(e){showError('処理に失敗しました: '+e.message);console.error(e)}
+ finally{busy=false}
+}
+buttons.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.filter)));
 
-        // OpenCVが読み込まれたときの処理
-        function onOpenCVReady() {
-            console.log("OpenCV.js の読み込み完了");
-            loadingEl.style.display = "none";
-            uploadEl.disabled = false;
-            
-            // ボタンにイベントリスナーを設定
-            cannyBtn.addEventListener('click', () => applyFilter('canny'));
-            blurBtn.addEventListener('click', () => applyFilter('blur'));
-            thresholdBtn.addEventListener('click', () => applyFilter('threshold'));
-            invertBtn.addEventListener('click', () => applyFilter('invert'));
-            boxFilterBtn.addEventListener('click', () => applyFilter('boxFilter'));
-            medianBlurBtn.addEventListener('click', () => applyFilter('medianBlur'));
-            laplacianBtn.addEventListener('click', () => applyFilter('laplacian'));
-            sobelXBtn.addEventListener('click', () => applyFilter('sobelX'));
-            sobelYBtn.addEventListener('click', () => applyFilter('sobelY'));
-            embossBtn.addEventListener('click', () => applyFilter('emboss'));
-            histEqualBtn.addEventListener('click', () => applyFilter('histEqual'));
-            adaptiveThresholdBtn.addEventListener('click', () => applyFilter('adaptiveThreshold'));
-            dilateBtn.addEventListener('click', () => applyFilter('dilate'));
-            erodeBtn.addEventListener('click', () => applyFilter('erode'));
-            openMorphBtn.addEventListener('click', () => applyFilter('openMorph'));
-            closeMorphBtn.addEventListener('click', () => applyFilter('closeMorph'));
-            scharrBtn.addEventListener('click', () => applyFilter('scharr'));
-            sharpenBtn.addEventListener('click', () => applyFilter('sharpen'));
-            cartoonBtn.addEventListener('click', () => applyFilter('cartoon'));
-            rotateBtn.addEventListener('click', () => applyFilter('rotate'));
-            resizeBtn.addEventListener('click', () => applyFilter('resize'));
-            flipBtn.addEventListener('click', () => applyFilter('flip'));
-            resetBtn.addEventListener('click', resetImage);
-        }
-
-        // OpenCV読み込みエラー時の処理
-        function onOpenCVError() {
-            loadingEl.style.display = "none";
-            errorEl.style.display = "block";
-            errorEl.innerHTML = "エラー: OpenCVの読み込みに失敗しました。<br>ページを再読み込みするか、ネットワーク接続を確認してください。";
-            console.error("OpenCVの読み込みに失敗しました");
-        }
-        
-        // 画像アップロード処理
-        uploadEl.addEventListener('change', function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    // キャンバスサイズを画像に合わせる
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    ctx.drawImage(img, 0, 0);
-                    
-                    try {
-                        // 既存のMatオブジェクトを解放
-                        if (srcMat && !srcMat.empty()) {
-                            srcMat.delete();
-                        }
-                        if (dstMat && !dstMat.empty()) {
-                            dstMat.delete();
-                        }
-                        
-                        // 画像をOpenCVのMatに変換
-                        srcMat = cv.imread(canvas);
-                        currentMat = srcMat.clone(); // 初期画像を保存
-
-                        // ボタンを有効化
-                        enableButtons();
-                    } catch (e) {
-                        errorEl.style.display = "block";
-                        errorEl.innerHTML = "画像処理中にエラーが発生しました: " + e.message;
-                        console.error("画像処理エラー:", e);
-                    }
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-
-        // フィルタ適用関数
-        function applyFilter(type) {
-            if (!currentMat || currentMat.empty()) {
-                alert("エラー: 画像が読み込まれていません。アップロード後に試してください。");
-                return;
-            }
-
-            try {
-                // 既存のdstMatを解放
-                if (dstMat && !dstMat.empty()) {
-                    dstMat.delete();
-                }
-
-                dstMat = new cv.Mat();
-
-                // 画像がカラーかグレースケールかを判別し、グレースケール変換を1回だけ行う
-                if (currentMat.channels() === 4) { // カラー画像
-                    cv.cvtColor(currentMat, dstMat, cv.COLOR_RGBA2GRAY);
-                } else { // すでにグレースケール画像
-                    dstMat = currentMat.clone();
-                }
-
-                // 選択されたフィルタを適用
-                switch (type) {
-                    case 'canny':
-                        cv.Canny(dstMat, dstMat, 50, 150);
-                        break;
-                    case 'blur':
-                        cv.GaussianBlur(dstMat, dstMat, new cv.Size(15, 15), 0);
-                        break;
-                    case 'threshold':
-                        cv.threshold(dstMat, dstMat, 128, 255, cv.THRESH_BINARY);
-                        break;
-                    case 'invert':
-                        cv.bitwise_not(dstMat, dstMat);
-                        break;
-                    case 'boxFilter':
-                        cv.blur(dstMat, dstMat, new cv.Size(10, 10));
-                        break;
-                    case 'medianBlur':
-                        cv.medianBlur(dstMat, dstMat, 5);
-                        break;
-                    case 'laplacian':
-                        cv.Laplacian(dstMat, dstMat, cv.CV_8U);
-                        break;
-                    case 'sobelX':
-                        cv.Sobel(dstMat, dstMat, cv.CV_8U, 1, 0, 3);
-                        break;
-                    case 'sobelY':
-                        cv.Sobel(dstMat, dstMat, cv.CV_8U, 0, 1, 3);
-                        break;
-                    case 'emboss':
-                        let kernel = cv.matFromArray(3, 3, cv.CV_32F, [-2, -1, 0, -1, 1, 1, 0, 1, 2]);
-                        cv.filter2D(dstMat, dstMat, -1, kernel);
-                        break;
-                    case 'histEqual':
-                        cv.equalizeHist(dstMat, dstMat);
-                        break;
-                    case 'adaptiveThreshold':
-                        cv.adaptiveThreshold(dstMat, dstMat, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, 11, 2);
-                        break;
-                    case 'dilate':
-                        cv.dilate(dstMat, dstMat, new cv.Mat());
-                        break;
-                    case 'erode':
-                        cv.erode(dstMat, dstMat, new cv.Mat());
-                        break;
-                    case 'openMorph':
-                        cv.morphologyEx(dstMat, dstMat, cv.MORPH_OPEN, new cv.Mat());
-                        break;
-                    case 'closeMorph':
-                        cv.morphologyEx(dstMat, dstMat, cv.MORPH_CLOSE, new cv.Mat());
-                        break;
-                    case 'scharr':
-                        cv.Scharr(dstMat, dstMat, cv.CV_8U, 1, 0);
-                        break;
-                    case 'sharpen':
-                        let sharpenKernel = cv.matFromArray(3, 3, cv.CV_32F, [0, -1, 0, -1, 5, -1, 0, -1, 0]);
-                        cv.filter2D(dstMat, dstMat, -1, sharpenKernel);
-                        break;
-                    case 'cartoon':
-                        let edges = new cv.Mat();
-                        cv.Canny(dstMat, edges, 50, 150);
-                        cv.bitwise_not(edges, dstMat);
-                        edges.delete();
-                        break;
-                    case 'rotate':
-                        let center = new cv.Point(dstMat.cols / 2, dstMat.rows / 2);
-                        let rotationMat = cv.getRotationMatrix2D(center, 45, 1);
-                        cv.warpAffine(dstMat, dstMat, rotationMat, dstMat.size());
-                        break;
-                    case 'resize':
-                        let dsize = new cv.Size(dstMat.cols * 0.5, dstMat.rows * 0.5);
-                        cv.resize(dstMat, dstMat, dsize);
-                        break;
-                    case 'flip':
-                        cv.flip(dstMat, dstMat, 1); // 水平方向に反転
-                        break;
-                    default:
-                        break;
-                }
-
-                // チェックボックスがオンなら、次のフィルタの入力に出力画像を渡す
-                if (chainProcess.checked) {
-                    currentMat = dstMat.clone();
-                }
-
-                // 処理結果を表示
-                cv.imshow(canvas, dstMat);
-            } catch (e) {
-                errorEl.style.display = "block";
-                errorEl.innerHTML = "フィルタ適用中にエラーが発生しました: " + e.message;
-                console.error("フィルタ適用エラー:", e);
-            }
-        }
-
-        // ボタンを有効化する関数
-        function enableButtons() {
-            cannyBtn.disabled = false;
-            blurBtn.disabled = false;
-            thresholdBtn.disabled = false;
-            invertBtn.disabled = false;
-            boxFilterBtn.disabled = false;
-            medianBlurBtn.disabled = false;
-            laplacianBtn.disabled = false;
-            sobelXBtn.disabled = false;
-            sobelYBtn.disabled = false;
-            embossBtn.disabled = false;
-            histEqualBtn.disabled = false;
-            adaptiveThresholdBtn.disabled = false;
-            dilateBtn.disabled = false;
-            erodeBtn.disabled = false;
-            openMorphBtn.disabled = false;
-            closeMorphBtn.disabled = false;
-            scharrBtn.disabled = false;
-            sharpenBtn.disabled = false;
-            cartoonBtn.disabled = false;
-            rotateBtn.disabled = false;
-            resizeBtn.disabled = false;
-            flipBtn.disabled = false;
-            resetBtn.disabled = false;
-        }
-
-        // 画像リセット関数
-        function resetImage() {
-            if (!srcMat || srcMat.empty()) {
-                alert("エラー: 画像が読み込まれていません。");
-                return;
-            }
-            try {
-                cv.imshow(canvas, srcMat);
-                currentMat = srcMat.clone();  // リセット後も初期画像を保持
-            } catch (e) {
-                errorEl.style.display = "block";
-                errorEl.innerHTML = "画像リセット中にエラーが発生しました: " + e.message;
-                console.error("リセットエラー:", e);
-            }
-        }
-
-        // ページ離脱時のクリーンアップ
-        window.addEventListener('beforeunload', () => {
-            try {
-                if (srcMat && !srcMat.empty()) {
-                    srcMat.delete();
-                }
-                if (dstMat && !dstMat.empty()) {
-                    dstMat.delete();
-                }
-            } catch (e) {
-                console.error("クリーンアップエラー:", e);
-            }
-        });
-    </script>
-    
-    <!-- OpenCVの読み込み - callback関数を使用 -->
-    <script async src="https://docs.opencv.org/3.4.0/opencv.js" 
-            onload="onOpenCVReady();" 
-            onerror="onOpenCVError();">
-    </script>
-</body>
-</html>
+function loadFile(file){
+ if(!isSupportedImage(file)){
+  showError('対応していないファイルです。JPEG / PNG / BMP / WebP / GIF などの画像ファイルを選択してください。');
+  return;
+ }
+ clearError();
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{
+  try{
+   const w=img.naturalWidth,h=img.naturalHeight;
+   if(!w||!h)throw new Error('画像のサイズを取得できませんでした。');
+   canvas.width=w;canvas.height=h;
+   ctx.clearRect(0,0,w,h);
+   ctx.drawImage(img,0,0,w,h);
+   hasImage=true;
+   canvas.style.display='block';
+   $('empty').style.display='none';
+   $('imageInfo').textContent=`${w} × ${h}px`;
+   if(cvReady){
+    initMatsFromCanvas();
+   }else{
+    refreshHistory();
+    status('画像を表示中（OpenCV.js 起動待ち…）',false);
+   }
+  }catch(e){
+   showError('画像を読み込めませんでした: '+(e?.message||e));
+   console.error(e);
+  }finally{
+   URL.revokeObjectURL(url);
+   $('upload').value='';
+  }
+ };
+ img.onerror=()=>{
+  URL.revokeObjectURL(url);
+  $('upload').value='';
+  showError('画像ファイルを開けませんでした。ファイルが破損しているか、ブラウザーが対応していない形式の可能性があります。');
+ };
+ img.src=url;
+}
+$('upload').addEventListener('change',e=>loadFile(e.target.files[0]));
+const dz=$('dropzone');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.outline='2px solid #72e0c1'}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.outline='none'}));
+dz.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+$('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(current.clone());deleteMat(current);current=undoStack.pop();render(current);refreshHistory()};
+$('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(current.clone());deleteMat(current);current=redoStack.pop();render(current);refreshHistory()};
+$('reset').onclick=()=>{if(!original)return;setCurrent(original.clone(),true);buttons.forEach(b=>b.classList.remove('active'))};
+$('download').onclick=()=>{if(!hasImage)return;const a=document.createElement('a');a.download='pixel-lab-result.png';a.href=canvas.toDataURL('image/png');a.click()};
+function ready(){
+ if(cvReady)return;
+ cvReady=true;
+ if(hasImage){
+  try{initMatsFromCanvas()}catch(e){showError('OpenCV.js への画像読み込みに失敗しました: '+(e?.message||e));console.error(e)}
+ }else{
+  status('OpenCV.js 準備完了',true);
+ }
+ refreshHistory();
+}
+var Module={onRuntimeInitialized:ready,onAbort:reason=>{status('OpenCV.js の起動に失敗');showError('OpenCV.jsを初期化できませんでした: '+reason)}};
+</script>
+<script async src="./opencv.js"></script>
+<script>
+const waitCV=()=>{if(window.cv&&cv.Mat){if(cv.getBuildInformation){ready();}else{cv.onRuntimeInitialized=ready}}else setTimeout(waitCV,150)};
+waitCV();
+refreshHistory();
+window.addEventListener('beforeunload',()=>{deleteMat(original);deleteMat(current);undoStack.forEach(deleteMat);redoStack.forEach(deleteMat)});
+</script>
+</body></html>
